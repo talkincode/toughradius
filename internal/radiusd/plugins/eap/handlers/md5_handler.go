@@ -48,8 +48,10 @@ func (h *MD5Handler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
 		return false, err
 	}
 
-	// Create Challenge Request
-	eapData := h.buildChallengeRequest(ctx.EAPMessage.Identifier, challenge)
+	// New Request: RFC 3748 §4.1 requires an Identifier other than the Identity
+	// response. The MD5 digest uses the Challenge Request's Identifier, which
+	// the peer echoes; verification reads that echoed value.
+	eapData := h.buildChallengeRequest(nextRequestIdentifier(ctx.EAPMessage.Identifier), challenge)
 
 	// Create RADIUS Access-Challenge response
 	response := ctx.Request.Response(radius.CodeAccessChallenge)

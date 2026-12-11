@@ -102,11 +102,12 @@ func (h *PEAPHandler) CanHandle(ctx *eap.EAPContext) bool {
 
 // HandleIdentity handles EAP-Response/Identity by sending a PEAPv0 Start request
 // (an EAP-Request with EAP-Type=PEAP, the Start (S) bit set, version bits 0, and
-// no TLS data; Microsoft [MS-PEAP] §3.1.5.1, framing per RFC 5216 §3.1). It
-// persists handshake state keyed by the RADIUS State attribute so subsequent
-// rounds (milestone M8.2) can correlate the tunnel.
+// no TLS data; Microsoft [MS-PEAP] §3.1.5.1, framing per RFC 5216 §3.1). The
+// Start is a new Request, so its Identifier is the successor of the Identity
+// response (RFC 3748 §4.1). It persists handshake state keyed by the RADIUS
+// State attribute so subsequent rounds can correlate the tunnel.
 func (h *PEAPHandler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
-	eapData := h.buildStartRequest(ctx.EAPMessage.Identifier)
+	eapData := h.buildStartRequest(nextRequestIdentifier(ctx.EAPMessage.Identifier))
 
 	stateID := common.UUID()
 	username := rfc2865.UserName_GetString(ctx.Request.Packet)

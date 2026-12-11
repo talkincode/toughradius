@@ -115,11 +115,12 @@ func (h *TTLSHandler) CanHandle(ctx *eap.EAPContext) bool {
 
 // HandleIdentity handles EAP-Response/Identity by sending an EAP-TTLSv0 Start
 // request (an EAP-Request with EAP-Type=TTLS, the Start (S) bit set, version
-// bits 0, and no TLS data; RFC 5281 §9.2, framing per RFC 5216 §3.1). It
-// persists handshake state keyed by the RADIUS State attribute so subsequent
-// tunnel rounds can correlate the exchange.
+// bits 0, and no TLS data; RFC 5281 §9.2, framing per RFC 5216 §3.1). The Start
+// is a new Request, so its Identifier is the successor of the Identity response
+// (RFC 3748 §4.1). It persists handshake state keyed by the RADIUS State
+// attribute so subsequent tunnel rounds can correlate the exchange.
 func (h *TTLSHandler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
-	eapData := h.buildStartRequest(ctx.EAPMessage.Identifier)
+	eapData := h.buildStartRequest(nextRequestIdentifier(ctx.EAPMessage.Identifier))
 
 	stateID := common.UUID()
 	username := rfc2865.UserName_GetString(ctx.Request.Packet)

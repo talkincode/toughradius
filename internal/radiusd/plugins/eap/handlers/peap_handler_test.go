@@ -108,7 +108,10 @@ func TestPEAPHandler_HandleIdentity(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, eapData, 6)
 	assert.Equal(t, byte(eap.CodeRequest), eapData[0])
-	assert.Equal(t, byte(9), eapData[1])
+	// RFC 3748 §4.1: the Start is a new Request, so it must not reuse the
+	// Identity response Identifier (9). uint8 successor is 10.
+	assert.Equal(t, byte(10), eapData[1])
+	assert.NotEqual(t, ctx.EAPMessage.Identifier, eapData[1])
 	assert.Equal(t, byte(eap.TypePEAP), eapData[4])
 	assert.Equal(t, byte(tlsfragment.FlagStart), eapData[5], "Start (S) bit must be set, version 0")
 	assert.Zero(t, eapData[5]&tlsfragment.FlagLengthIncluded, "L bit must be clear for a Start with no data")

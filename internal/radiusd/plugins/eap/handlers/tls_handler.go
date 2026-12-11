@@ -146,9 +146,11 @@ func (h *TLSHandler) CanHandle(ctx *eap.EAPContext) bool {
 
 // HandleIdentity handles EAP-Response/Identity by sending an EAP-TLS Start
 // request (RFC 5216 §2.1.1: an EAP-Request with EAP-Type=EAP-TLS, the Start (S)
-// bit set, and no data).
+// bit set, and no data). The Start is a new Request, so its Identifier is the
+// successor of the Identity response (RFC 3748 §4.1), not a retransmission of
+// the Identity request the peer just answered.
 func (h *TLSHandler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
-	eapData := h.buildStartRequest(ctx.EAPMessage.Identifier)
+	eapData := h.buildStartRequest(nextRequestIdentifier(ctx.EAPMessage.Identifier))
 
 	// Generate and save the handshake state.
 	stateID := common.UUID()

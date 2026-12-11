@@ -656,6 +656,9 @@ func (s *eapTLSSupplicant) sendIdentity(t *testing.T) (*eap.EAPMessage, []byte) 
 
 	challenge, err := eap.ParseEAPMessage(resp)
 	require.NoError(t, err)
+	// RFC 3748 §4.1: EAP-TLS Start is a new Request and must not reuse the
+	// Identity response Identifier.
+	require.NotEqual(t, identity.Identifier, challenge.Identifier)
 	state := rfc2865.State_Get(resp)
 	require.NotEmpty(t, state, "challenge missing State attribute")
 	return challenge, state

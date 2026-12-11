@@ -438,6 +438,9 @@ func (s *peapSupplicant) sendIdentity(t *testing.T) {
 
 	challenge, err := eap.ParseEAPMessage(resp)
 	require.NoError(t, err)
+	// RFC 3748 §4.1: PEAP Start is a new Request and must not reuse the
+	// Identity response Identifier.
+	require.NotEqual(t, identity.Identifier, challenge.Identifier)
 	require.Equalf(t, uint8(eap.TypePEAP), challenge.Type, "expected EAP-PEAP challenge, got EAP type %d", challenge.Type)
 	require.GreaterOrEqual(t, len(challenge.Data), 1)
 	require.NotZerof(t, challenge.Data[0]&tlsfragment.FlagStart, "expected PEAP Start (S) flag, got flags %#x", challenge.Data[0])
