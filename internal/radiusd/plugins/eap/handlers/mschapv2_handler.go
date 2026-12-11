@@ -62,8 +62,11 @@ func (h *MSCHAPv2Handler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
 		return false, fmt.Errorf("failed to generate challenge: %w", err)
 	}
 
-	// Build the EAP-MSCHAPv2 Challenge Request
-	eapData := h.buildChallengeRequest(ctx.EAPMessage.Identifier, challenge)
+	// New Request: RFC 3748 §4.1 requires an Identifier other than the Identity
+	// response. buildChallengeRequest copies that Identifier into the
+	// MS-CHAPv2-ID, which the peer echoes (RFC 2759).
+	requestID := nextRequestIdentifier(ctx.EAPMessage.Identifier)
+	eapData := h.buildChallengeRequest(requestID, challenge)
 
 	// Create RADIUS Access-Challenge response
 	response := ctx.Request.Response(radius.CodeAccessChallenge)
@@ -81,8 +84,8 @@ func (h *MSCHAPv2Handler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
 		Data:      make(map[string]interface{}),
 	}
 
-	// Save the MSIdentifier for later use
-	state.Data["ms_identifier"] = ctx.EAPMessage.Identifier
+	// MS-CHAPv2-ID of the Challenge we just sent (equals its EAP Identifier).
+	state.Data["ms_identifier"] = requestID
 
 	if err := ctx.StateManager.SetState(stateID, state); err != nil {
 		return false, fmt.Errorf("failed to save state: %w", err)

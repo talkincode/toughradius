@@ -104,7 +104,10 @@ func TestTLSHandler_HandleIdentity(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, eapData, 6)
 	assert.Equal(t, byte(eap.CodeRequest), eapData[0])
-	assert.Equal(t, byte(7), eapData[1])
+	// RFC 3748 §4.1: the Start is a new Request, so it must not reuse the
+	// Identity response Identifier (7). uint8 successor is 8.
+	assert.Equal(t, byte(8), eapData[1])
+	assert.NotEqual(t, ctx.EAPMessage.Identifier, eapData[1])
 	assert.Equal(t, byte(eap.TypeTLS), eapData[4])
 	assert.Equal(t, byte(TLSFlagStart), eapData[5], "Start (S) bit must be set")
 	assert.Zero(t, eapData[5]&TLSFlagLengthIncluded, "L bit must be clear for a Start with no data")

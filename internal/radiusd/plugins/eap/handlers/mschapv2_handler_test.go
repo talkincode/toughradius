@@ -129,9 +129,13 @@ func TestMSCHAPv2Handler_HandleIdentity(t *testing.T) {
 	eapMsg, err := rfc2869.EAPMessage_Lookup(writer.response)
 	require.NoError(t, err)
 	assert.NotNil(t, eapMsg)
-	assert.Equal(t, uint8(eap.CodeRequest), eapMsg[0])   // EAP Code
+	assert.Equal(t, uint8(eap.CodeRequest), eapMsg[0]) // EAP Code
+	// RFC 3748 §4.1: new Request must not reuse the Identity response Identifier (1).
+	assert.Equal(t, uint8(2), eapMsg[1])
+	assert.NotEqual(t, identityMsg.Identifier, eapMsg[1])
 	assert.Equal(t, uint8(eap.TypeMSCHAPv2), eapMsg[4])  // EAP Type
 	assert.Equal(t, uint8(MSCHAPv2Challenge), eapMsg[5]) // MS-CHAPv2 OpCode
+	assert.Equal(t, eapMsg[1], eapMsg[6])                // MS-CHAPv2-ID matches the new EAP Identifier
 
 	// Validate that status is stored
 	stateID := rfc2865.State_GetString(writer.response)

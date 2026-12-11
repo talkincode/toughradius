@@ -43,8 +43,10 @@ func (h *OTPHandler) HandleIdentity(ctx *eap.EAPContext) (bool, error) {
 	// The OTP challenge is a textual message
 	challenge := []byte(OTPChallengeMessage)
 
-	// Create Challenge Request
-	eapData := h.buildChallengeRequest(ctx.EAPMessage.Identifier, challenge)
+	// New Request: RFC 3748 §4.1 requires an Identifier other than the Identity
+	// response. A retransmission of this Request would keep the same Identifier;
+	// that resend is the NAS's copy of this packet, not another call here.
+	eapData := h.buildChallengeRequest(nextRequestIdentifier(ctx.EAPMessage.Identifier), challenge)
 
 	// Create RADIUS Access-Challenge response
 	response := ctx.Request.Response(radius.CodeAccessChallenge)

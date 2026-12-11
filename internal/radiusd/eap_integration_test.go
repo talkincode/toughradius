@@ -88,6 +88,11 @@ func (c *eapTestClient) sendIdentity(t *testing.T) (*eap.EAPMessage, []byte) {
 	if challenge.Code != eap.CodeRequest {
 		t.Fatalf("unexpected EAP challenge code=%d type=%d", challenge.Code, challenge.Type)
 	}
+	// RFC 3748 §4.1: the method Request is new, so it must not reuse the
+	// Identity response Identifier.
+	if challenge.Identifier == identity.Identifier {
+		t.Fatalf("new EAP-Request reused Identity response identifier %d", identity.Identifier)
+	}
 
 	state := rfc2865.State_Get(resp)
 	if len(state) == 0 {
@@ -352,6 +357,11 @@ func TestEAPMD5IntegrationSuccess(t *testing.T) {
 	if eapAttr[0] != eap.CodeSuccess {
 		t.Fatalf("expected EAP-Success (code %d), got code %d", eap.CodeSuccess, eapAttr[0])
 	}
+	// RFC 3748 §4.2: Success is not a new Request. Its Identifier matches the
+	// Response it answers (the MD5 response, which echoed the Challenge).
+	if len(eapAttr) < 2 || eapAttr[1] != challenge.Identifier {
+		t.Fatalf("EAP-Success Identifier = %v, want the MD5 response Identifier %d", eapAttr, challenge.Identifier)
+	}
 }
 
 func TestEAPMD5IntegrationWrongPassword(t *testing.T) {
@@ -377,6 +387,10 @@ func TestEAPMD5IntegrationWrongPassword(t *testing.T) {
 	}
 	if eapAttr[0] != eap.CodeFailure {
 		t.Fatalf("expected EAP-Failure (code %d), got code %d", eap.CodeFailure, eapAttr[0])
+	}
+	// RFC 3748 §4.2: Failure matches the Response it answers; it is not a new Request.
+	if len(eapAttr) < 2 || eapAttr[1] != challenge.Identifier {
+		t.Fatalf("EAP-Failure Identifier = %v, want the MD5 response Identifier %d", eapAttr, challenge.Identifier)
 	}
 	if reply := rfc2865.ReplyMessage_GetString(resp); reply == "" {
 		t.Fatal("expected Reply-Message to contain EAP failure reason")
@@ -549,6 +563,11 @@ func TestEAPNakNegotiationToMSCHAPv2(t *testing.T) {
 	}
 	if mschapChallenge.Type != eap.TypeMSCHAPv2 {
 		t.Fatalf("expected MSCHAPv2 challenge after Nak, got EAP type %d", mschapChallenge.Type)
+	}
+	// The Nak is an EAP-Response. The MSCHAPv2 Challenge that follows is a new
+	// Request and must not reuse the Nak's Identifier (RFC 3748 §4.1).
+	if mschapChallenge.Identifier == md5Challenge.Identifier {
+		t.Fatalf("MSCHAPv2 Challenge reused Nak identifier %d", md5Challenge.Identifier)
 	}
 	nakState := rfc2865.State_Get(nakResp)
 	if len(nakState) == 0 {
