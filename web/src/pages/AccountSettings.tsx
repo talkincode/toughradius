@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNotify, useTranslate } from 'react-admin';
+import { Title, useNotify, useTranslate } from 'react-admin';
 import {
   Card,
   CardContent,
@@ -259,6 +259,7 @@ export default function AccountSettings() {
 
   return (
     <Box sx={{ p: { xs: 1.5, md: 2 } }}>
+      <Title title={translate('pages.account_settings.title')} />
       <Card>
         <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
           <Typography variant="h4" gutterBottom sx={{ mb: 2, fontWeight: 650 }}>

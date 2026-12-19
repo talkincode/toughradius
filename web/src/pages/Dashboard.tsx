@@ -15,7 +15,7 @@ import {
 import { alpha, useTheme } from '@mui/material/styles';
 import ReactECharts from 'echarts-for-react';
 import { useMemo } from 'react';
-import { useTranslate } from 'react-admin';
+import { Title, useTranslate } from 'react-admin';
 import { useApiQuery } from '../hooks/useApiQuery';
 
 interface DashboardStats {
@@ -344,6 +344,7 @@ const Dashboard = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Title title={translate('dashboard.title')} />
       {isFetching && (
         <LinearProgress sx={{ position: 'sticky', top: 0, zIndex: 2, borderRadius: 2 }} />
       )}

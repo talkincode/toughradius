@@ -31,10 +31,14 @@ export const CustomLayout = ({ sx, ...rest }: CustomLayoutProps) => (
         '& .RaSidebar-fixed': {
           position: 'fixed',
           top: `${APP_BAR_HEIGHT}px`,
-          height: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
-          width: '100%',
+          bottom: 0,
+          height: `calc(100vh - ${APP_BAR_HEIGHT}px) !important`,
+          width: 236,
           overflowY: 'auto',
           scrollbarWidth: 'thin',
+        },
+        '& .RaSidebar-closed .RaSidebar-fixed': {
+          width: 60,
         },
         '& .RaLayout-content': {
           padding: { xs: 1.5, sm: 2, md: 2.5 },
