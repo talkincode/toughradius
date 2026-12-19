@@ -1,4 +1,4 @@
-.PHONY: help build build-backend buildf runs runf dev clean test test-integration test-integration-pg test-eap-acceptance-docker initdb killfs version lint ci setup-hooks
+.PHONY: help build build-backend buildf runs runf dev clean test test-integration test-integration-pg test-eap-acceptance-docker initdb killfs version lint ci
 
 # 版本信息
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "develop")
@@ -26,7 +26,6 @@ help:
 	@echo "  make test-eap-acceptance-docker - 在 Linux 容器中运行外部 EAP 验收测试"
 	@echo "  make lint       - 运行代码检查"
 	@echo "  make ci         - 运行完整 CI 检查（本地）"
-	@echo "  make setup-hooks - 安装 Git hooks"
 	@echo ""
 	@echo "Database:"
 	@echo "  make initdb     - 初始化数据库（危险操作，会删除所有数据）"
@@ -256,21 +255,6 @@ ci: lint test build
 	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 	@echo "✅ All CI checks passed!"
 	@echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
-# 安装 Git hooks
-setup-hooks:
-	@echo "🔧 Setting up Git hooks..."
-	@chmod +x .githooks/pre-commit .githooks/pre-push
-	@git config core.hooksPath .githooks
-	@echo "✅ Git hooks installed!"
-	@echo ""
-	@echo "📋 Installed hooks:"
-	@echo "   • pre-commit: 格式检查、go vet、快速构建"
-	@echo "   • pre-push:   完整测试、lint、构建验证"
-	@echo ""
-	@echo "💡 To disable hooks temporarily:"
-	@echo "   git commit --no-verify"
-	@echo "   git push --no-verify"
 
 # 清理构建文件
 clean:
