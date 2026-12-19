@@ -39,3 +39,6 @@ pkg/tls/my.crt
 pkg/tls/my.key
 # mdBook handbook build output (docs-site)
 docs-site/book/
+
+# Temporary media / video production workspace
+media/
