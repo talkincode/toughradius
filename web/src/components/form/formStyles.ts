@@ -28,8 +28,8 @@ export const controlWrapperSx = {
  */
 export const formLayoutSx = {
   width: '100%',
-  maxWidth: 'none',
-  mx: 0,
+  maxWidth: 1120,
+  mx: 'auto',
   px: { xs: 2, sm: 3, md: 4 },
   '& .RaSimpleForm-main': {
     width: '100%',

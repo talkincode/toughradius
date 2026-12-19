@@ -348,7 +348,7 @@ const CertificateSearchHeaderCard = () => {
             ))}
           </MuiTextField>
           <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-            <Tooltip title={translate('ra.action.clear_filters', { _: 'Clear filters' })}>
+            <Tooltip title={translate('common.clear_filters', { _: 'Clear filters' })}>
               <IconButton onClick={handleClear} size="small" sx={{ bgcolor: theme => alpha(theme.palette.grey[500], 0.1) }}>
                 <ClearIcon />
               </IconButton>
@@ -386,7 +386,7 @@ const CertificateListContent = () => {
       <Box>
         <CertificateSearchHeaderCard />
         <Card elevation={0} sx={{ borderRadius: 2, border: theme => `1px solid ${theme.palette.divider}` }}>
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 8, color: 'text.secondary' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6, color: 'text.secondary' }}>
             <VerifiedUserIcon sx={{ fontSize: 64, opacity: 0.3, mb: 2 }} />
             <Typography variant="h6" sx={{ opacity: 0.6, mb: 1 }}>
               {translate('resources.system/certificate.empty.title', { _: 'No certificates' })}
@@ -407,7 +407,7 @@ const CertificateListContent = () => {
       <Card elevation={0} sx={{ borderRadius: 2, border: theme => `1px solid ${theme.palette.divider}`, overflow: 'hidden' }}>
         <Box sx={{ px: 2, py: 1, bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.01)'), borderBottom: theme => `1px solid ${theme.palette.divider}` }}>
           <Typography variant="body2" color="text.secondary">
-            {translate('resources.system/certificate.list.total', { total: total?.toLocaleString() || 0, _: 'Total %{total} certificates' })}
+            {translate('resources.system/certificate.list.total', { total: total?.toLocaleString() || 0, _: 'Total certificates: %{total}' })}
           </Typography>
         </Box>
         <Box sx={{ overflowX: 'auto' }}>
@@ -417,7 +417,7 @@ const CertificateListContent = () => {
             <TextField source="subject" label={translate('resources.system/certificate.fields.subject', { _: 'Subject' })} />
             <DateField source="not_after" label={translate('resources.system/certificate.fields.not_after', { _: 'Not After' })} showTime />
             <FunctionField source="has_key" label={translate('resources.system/certificate.fields.has_key', { _: 'Has Key' })} render={() => <HasKeyField />} />
-            <FunctionField label={translate('ra.action.actions', { _: 'Actions' })} render={() => <CertificateRowActions />} />
+            <FunctionField label={translate('common.actions', { _: 'Actions' })} render={() => <CertificateRowActions />} />
           </Datagrid>
         </Box>
       </Card>
@@ -642,11 +642,11 @@ const CertificateDetails = () => {
 
   return (
     <Box sx={{ width: '100%', p: { xs: 2, sm: 3, md: 4 } }}>
-      <Stack spacing={3}>
-        <Card elevation={0} sx={{ borderRadius: 4, border: theme => `1px solid ${alpha(theme.palette.primary.main, 0.2)}`, overflow: 'hidden' }}>
-          <CardContent sx={{ p: 3 }}>
+      <Stack spacing={2}>
+        <Card elevation={0} sx={{ borderRadius: '12px', border: theme => `1px solid ${alpha(theme.palette.primary.main, 0.2)}`, overflow: 'hidden' }}>
+          <CardContent sx={{ p: 2.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ width: 64, height: 64, bgcolor: 'primary.main' }}>
+              <Avatar sx={{ width: 52, height: 52, bgcolor: 'primary.main' }}>
                 <VerifiedUserIcon sx={{ fontSize: 34 }} />
               </Avatar>
               <Box>

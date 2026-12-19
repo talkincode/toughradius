@@ -6,6 +6,8 @@ import { CustomMenu } from './CustomMenu';
 
 type CustomLayoutProps = LayoutProps & { sx?: SxProps<Theme> };
 
+export const APP_BAR_HEIGHT = 56;
+
 export const CustomLayout = ({ sx, ...rest }: CustomLayoutProps) => (
   <Layout
     {...rest}
@@ -13,7 +15,6 @@ export const CustomLayout = ({ sx, ...rest }: CustomLayoutProps) => (
     menu={CustomMenu}
     sx={[
       {
-        // 固定顶部 AppBar（滚动时不隐藏）
         '& .MuiAppBar-root': {
           position: 'fixed',
           top: 0,
@@ -21,22 +22,30 @@ export const CustomLayout = ({ sx, ...rest }: CustomLayoutProps) => (
           right: 0,
           zIndex: 1200,
         },
-        // 为固定的 AppBar 留出空间
         '& .RaLayout-appFrame': {
-          marginTop: '48px',
+          marginTop: `${APP_BAR_HEIGHT}px !important`,
         },
-        // 固定左侧菜单（滚动时不跟随移动）
+        '& .RaSidebar-docked': {
+          height: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
+        },
         '& .RaSidebar-fixed': {
           position: 'fixed',
-          top: '48px',
-          height: 'calc(100vh - 48px)',
+          top: `${APP_BAR_HEIGHT}px`,
+          height: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
+          width: '100%',
           overflowY: 'auto',
+          scrollbarWidth: 'thin',
         },
-        // 内容区域样式
         '& .RaLayout-content': {
-          padding: { xs: 2, md: 3, lg: 4 },
-          minHeight: 'calc(100vh - 48px)',
-          transition: 'background-color 0.3s ease',
+          padding: { xs: 1.5, sm: 2, md: 2.5 },
+          minHeight: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
+          backgroundColor: 'transparent',
+        },
+        '& .RaLayout-contentWithSidebar': {
+          minHeight: `calc(100vh - ${APP_BAR_HEIGHT}px)`,
+        },
+        '& .RaCreate-main, & .RaEdit-main': {
+          maxWidth: 'none',
         },
       },
       ...(Array.isArray(sx) ? sx : sx ? [sx] : []),

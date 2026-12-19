@@ -3,14 +3,36 @@ import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined
 import LanguageIcon from '@mui/icons-material/Language';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
-import { Box, IconButton, Stack, Tooltip, Typography, useTheme, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { AppBar, AppBarProps, TitlePortal, ToggleThemeButton, useRedirect, useGetIdentity, useSetLocale, useLocaleState, useTranslate, useSidebarState } from 'react-admin';
+import CheckIcon from '@mui/icons-material/Check';
+import {
+  Box,
+  IconButton,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Tooltip,
+  Typography,
+  useTheme,
+} from '@mui/material';
+import {
+  AppBar,
+  AppBarProps,
+  ToggleThemeButton,
+  useRedirect,
+  useGetIdentity,
+  useSetLocale,
+  useLocaleState,
+  useTranslate,
+  useSidebarState,
+} from 'react-admin';
 import { useState } from 'react';
+
+const logoSrc = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}toughradius.svg`;
 
 export const CustomAppBar = (props: AppBarProps) => {
   const redirect = useRedirect();
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const { data: identity } = useGetIdentity();
   const setLocale = useSetLocale();
   const [locale] = useLocaleState();
@@ -18,22 +40,12 @@ export const CustomAppBar = (props: AppBarProps) => {
   const translate = useTranslate();
   const [sidebarOpen, setSidebarOpen] = useSidebarState();
 
-  const handleLanguageClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleLanguageClose = () => {
-    setAnchorEl(null);
-  };
-
+  const handleLanguageClose = () => setAnchorEl(null);
   const handleLanguageSelect = (newLocale: string) => {
     setLocale(newLocale);
     handleLanguageClose();
   };
-
-  const handleToggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen);
-  };
+  const iconColor = theme.palette.text.secondary;
 
   return (
     <AppBar
@@ -42,182 +54,152 @@ export const CustomAppBar = (props: AppBarProps) => {
       elevation={0}
       alwaysOn={true}
       sx={{
-        // 浅色主题使用白色背景，深色主题使用深色背景
-        backgroundColor: isDark ? '#1e293b' : '#ffffff',
-        color: isDark ? '#f1f5f9' : '#1f2937',
-        borderBottom: isDark 
-          ? '1px solid rgba(148, 163, 184, 0.2)'
-          : '1px solid rgba(229, 231, 235, 0.8)',
-        boxShadow: isDark 
-          ? 'none' 
-          : '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
-        transition: 'all 0.3s ease',
-        // 隐藏默认的汉堡菜单按钮，我们自己添加
-        '& .RaAppBar-menuButton': {
-          display: 'none',
+        backgroundColor:
+          theme.palette.mode === 'dark'
+            ? 'rgba(17, 28, 47, 0.96)'
+            : 'rgba(255, 255, 255, 0.96)',
+        color: theme.palette.text.primary,
+        borderBottom: `1px solid ${theme.palette.divider}`,
+        boxShadow: 'none',
+        backdropFilter: 'blur(12px)',
+        '& .RaAppBar-menuButton': { display: 'none' },
+        '& .RaAppBar-toolbar, & > .MuiToolbar-root': {
+          minHeight: '56px !important',
+          height: 56,
+          paddingInline: '12px !important',
         },
       }}
     >
-      <TitlePortal />
       <Box
         sx={{
           width: '100%',
-          px: 2,
-          py: 0.5,
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          gap: 0.5,
+          minWidth: 0,
         }}
       >
-        <Stack direction="row" spacing={1} alignItems="center">
-          {/* 侧边栏展开/收起按钮 */}
-          <Tooltip title={sidebarOpen ? translate('appbar.collapse_menu') : translate('appbar.expand_menu')}>
-            <IconButton 
-              size="medium"
-              onClick={handleToggleSidebar}
-              sx={{
-                color: isDark ? '#f1f5f9' : '#6b7280',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  backgroundColor: isDark 
-                    ? 'rgba(255, 255, 255, 0.1)'
-                    : 'rgba(0, 0, 0, 0.05)',
-                },
-              }}
-            >
-              {sidebarOpen ? <MenuOpenIcon /> : <MenuIcon />}
-            </IconButton>
-          </Tooltip>
-          <Typography 
-            variant="h6" 
-            sx={{ 
-              fontSize: 18, 
-              fontWeight: 700, 
-              color: isDark ? '#f1f5f9' : '#1f2937',
-              letterSpacing: '0.5px',
+        <Tooltip
+          title={
+            sidebarOpen
+              ? translate('appbar.collapse_menu')
+              : translate('appbar.expand_menu')
+          }
+        >
+          <IconButton
+            size="small"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label="toggle navigation"
+            sx={{ color: iconColor }}
+          >
+            {sidebarOpen ? <MenuOpenIcon fontSize="small" /> : <MenuIcon fontSize="small" />}
+          </IconButton>
+        </Tooltip>
+
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            minWidth: 0,
+            ml: 0.5,
+          }}
+        >
+          <Box
+            component="img"
+            src={logoSrc}
+            alt="ToughRADIUS"
+            sx={{ width: 24, height: 24, display: 'block', flexShrink: 0 }}
+          />
+          <Typography
+            variant="subtitle1"
+            noWrap
+            sx={{
+              fontSize: 15,
+              fontWeight: 700,
+              letterSpacing: '-0.01em',
+              color: theme.palette.text.primary,
             }}
           >
-            TOUGHRADIUS
+            ToughRADIUS
           </Typography>
-        </Stack>
+        </Box>
 
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Tooltip title={translate('appbar.switch_language')}>
-            <IconButton 
-              size="large"
-              onClick={handleLanguageClick}
-              sx={{
-                color: isDark ? '#f1f5f9' : '#6b7280',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  transform: 'scale(1.05)',
-                  backgroundColor: isDark 
-                    ? 'rgba(255, 255, 255, 0.1)'
-                    : 'rgba(0, 0, 0, 0.05)',
-                },
-              }}
+        <Box sx={{ flex: 1 }} />
+
+        <Tooltip title={translate('appbar.switch_language')}>
+          <IconButton
+            size="small"
+            onClick={(event) => setAnchorEl(event.currentTarget)}
+            aria-label="switch language"
+            sx={{ color: iconColor }}
+          >
+            <LanguageIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Menu
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={handleLanguageClose}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          slotProps={{ paper: { sx: { mt: 1, minWidth: 160 } } }}
+        >
+          {[
+            { code: 'zh-CN', label: translate('appbar.language.zh_CN') },
+            { code: 'en-US', label: translate('appbar.language.en_US') },
+          ].map((item) => (
+            <MenuItem
+              key={item.code}
+              onClick={() => handleLanguageSelect(item.code)}
+              selected={locale === item.code}
             >
-              <LanguageIcon />
-            </IconButton>
-          </Tooltip>
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleLanguageClose}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-            transformOrigin={{
-              vertical: 'top',
-              horizontal: 'right',
+              <ListItemIcon sx={{ minWidth: 28 }}>
+                {locale === item.code ? <CheckIcon fontSize="small" /> : null}
+              </ListItemIcon>
+              <ListItemText primary={item.label} />
+            </MenuItem>
+          ))}
+        </Menu>
+
+        <Tooltip title={translate('appbar.toggle_theme')}>
+          <Box
+            sx={{
+              display: 'inline-flex',
+              '& button': {
+                width: 32,
+                height: 32,
+                color: iconColor,
+              },
             }}
           >
-            <MenuItem 
-              onClick={() => handleLanguageSelect('zh-CN')}
-              selected={locale === 'zh-CN'}
-            >
-              <ListItemIcon>
-                {locale === 'zh-CN' && '✓'}
-              </ListItemIcon>
-              <ListItemText>{translate('appbar.language.zh_CN')}</ListItemText>
-            </MenuItem>
-            <MenuItem 
-              onClick={() => handleLanguageSelect('en-US')}
-              selected={locale === 'en-US'}
-            >
-              <ListItemIcon>
-                {locale === 'en-US' && '✓'}
-              </ListItemIcon>
-              <ListItemText>{translate('appbar.language.en_US')}</ListItemText>
-            </MenuItem>
-          </Menu>
+            <ToggleThemeButton />
+          </Box>
+        </Tooltip>
 
-          <Tooltip title={translate('appbar.toggle_theme')}>
-            <Box 
-              sx={{ 
-                '& svg': { 
-                  fontSize: 22, 
-                  color: isDark ? '#f1f5f9' : '#6b7280',
-                },
-                '& button': {
-                  color: isDark ? '#f1f5f9' : '#6b7280',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'rotate(180deg)',
-                    backgroundColor: isDark 
-                      ? 'rgba(255, 255, 255, 0.1)'
-                      : 'rgba(0, 0, 0, 0.05)',
-                  },
-                },
-              }}
+        {(identity?.level === 'super' || identity?.level === 'admin') && (
+          <Tooltip title={translate('appbar.system_settings')}>
+            <IconButton
+              size="small"
+              onClick={() => redirect('/system/config')}
+              aria-label="system settings"
+              sx={{ color: iconColor }}
             >
-              <ToggleThemeButton />
-            </Box>
-          </Tooltip>
-          
-          {/* 只对超级管理员和管理员显示系统设置按钮 */}
-          {identity?.level === 'super' || identity?.level === 'admin' ? (
-            <Tooltip title={translate('appbar.system_settings')}>
-              <IconButton 
-                size="large" 
-                onClick={() => redirect('/system/config')}
-                sx={{
-                  color: isDark ? '#f1f5f9' : '#6b7280',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'scale(1.05)',
-                    backgroundColor: isDark 
-                      ? 'rgba(255, 255, 255, 0.1)'
-                      : 'rgba(0, 0, 0, 0.05)',
-                  },
-                }}
-              >
-                <SettingsOutlinedIcon />
-              </IconButton>
-            </Tooltip>
-          ) : null}
-
-          {/* 账号设置按钮 - 所有用户都可见 */}
-          <Tooltip title={translate('appbar.account_settings')}>
-            <IconButton 
-              size="large" 
-              onClick={() => redirect('/account/settings')}
-              sx={{
-                color: isDark ? '#f1f5f9' : '#6b7280',
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  transform: 'scale(1.05)',
-                  backgroundColor: isDark 
-                    ? 'rgba(255, 255, 255, 0.1)'
-                    : 'rgba(0, 0, 0, 0.05)',
-                },
-              }}
-            >
-              <AccountCircleOutlinedIcon />
+              <SettingsOutlinedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-        </Stack>
+        )}
+
+        <Tooltip title={translate('appbar.account_settings')}>
+          <IconButton
+            size="small"
+            onClick={() => redirect('/account/settings')}
+            aria-label="account settings"
+            sx={{ color: iconColor }}
+          >
+            <AccountCircleOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
       </Box>
     </AppBar>
   );

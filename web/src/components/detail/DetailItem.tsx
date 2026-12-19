@@ -16,8 +16,8 @@ export const DetailItem = ({ label, value, highlight = false }: DetailItemProps)
     sx={{
       display: 'flex',
       flexDirection: 'column',
-      gap: 0.5,
-      p: 1.5,
+      gap: 0.25,
+      p: 1.25,
       borderRadius: 1.5,
       backgroundColor: theme =>
         highlight
@@ -45,9 +45,9 @@ export const DetailItem = ({ label, value, highlight = false }: DetailItemProps)
       sx={{
         color: 'text.secondary',
         fontWeight: 500,
-        fontSize: '0.85rem',
+        fontSize: '0.6875rem',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.04em',
       }}
     >
       {label}
@@ -58,7 +58,7 @@ export const DetailItem = ({ label, value, highlight = false }: DetailItemProps)
         fontWeight: highlight ? 600 : 500,
         color: highlight ? 'primary.main' : 'text.primary',
         wordBreak: 'break-word',
-        fontSize: '1rem',
+        fontSize: '0.875rem',
         lineHeight: 1.5,
       }}
     >

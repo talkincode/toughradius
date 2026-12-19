@@ -1,10 +1,11 @@
 import { TranslationMessages } from 'react-admin';
 import englishMessages from 'ra-language-english';
+import { mergeMessages } from './merge';
 
 const customEnglishMessages: TranslationMessages = {
   ...englishMessages,
   app: {
-    title: 'TOUGHRADIUS v9',
+    title: 'ToughRADIUS v9',
     subtitle: 'Enterprise-grade RADIUS Server Management Platform',
     loading: 'Loading...',
   },
@@ -19,17 +20,17 @@ const customEnglishMessages: TranslationMessages = {
   menu: {
     dashboard: 'Dashboard',
     radius: 'RADIUS Management',
-    radius_users: 'Users Management',
+    radius_users: 'Users',
     online_sessions: 'Online Sessions',
-    accounting: 'Accounting Logs',
-    radius_profiles: 'Profiles Management',
+    accounting: 'Accounting',
+    radius_profiles: 'Profiles',
     network: 'Network Management',
     nas_devices: 'NAS Devices',
     network_nodes: 'Network Nodes',
     system: 'System Management',
-    operators: 'Operators Management',
+    operators: 'Operators',
     certificates: 'Certificates',
-    system_config: 'System Configuration',
+    system_config: 'System Config',
     account_settings: 'Account Settings',
   },
   appbar: {
@@ -458,7 +459,7 @@ const customEnglishMessages: TranslationMessages = {
         title: 'Filters',
       },
       list: {
-        total: 'Total %{total} certificates',
+        total: 'Total certificates: %{total}',
       },
       empty: {
         title: 'No certificates',
@@ -853,5 +854,188 @@ const customEnglishMessages: TranslationMessages = {
     no_filters: 'No filters applied',
   },
 };
+
+
+// Additional keys added while standardizing the admin UI. Kept in the locale
+// file so every user-facing string has a Chinese/English pair.
+mergeMessages(customEnglishMessages, {
+  common: {
+    no_data: 'No data',
+    unknown: 'Unknown',
+    unknown_user: 'Unknown user',
+    unknown_device: 'Unknown device',
+    unknown_node: 'Unknown node',
+    unknown_profile: 'Unknown profile',
+    unassigned: 'Unassigned',
+    unassigned_ip: 'Unassigned IP',
+    not_configured: 'Not configured',
+    not_recorded: 'Not recorded',
+    unlimited: 'Unlimited',
+    online: 'Online',
+    offline: 'Offline',
+    ended: 'Ended',
+    online_now: 'Online',
+    session_in_progress: 'Session in progress',
+    never_expires: 'Never expires',
+    expired_days: 'Expired %{days} days ago',
+    expires_in_days: 'Expires in %{days} days',
+    copy_success: '%{label} copied to clipboard',
+    refreshed: 'Data refreshed',
+    clear: 'Clear',
+    clear_filters: 'Clear filters',
+    unknown_error: 'Unknown error',
+    packets: '%{count} packets',
+    copy_ip: 'Copy IP address',
+    copy_session_id: 'Copy session ID',
+    copy_username: 'Copy username',
+    copy_node_name: 'Copy node name',
+    copy_profile_name: 'Copy profile name',
+    print_details: 'Print details',
+    refresh_data: 'Refresh data',
+    field_ip: 'IP address',
+    field_session_id: 'Session ID',
+    field_username: 'Username',
+    field_node_name: 'Node name',
+    field_profile_name: 'Profile name',
+  },
+  app: {
+    copyright: '© %{year} ToughRADIUS',
+  },
+  auth: {
+    missing_token: 'Login response did not include a token',
+    session_expired: 'Your session has expired. Please sign in again.',
+  },
+  resources: {
+    'radius/users': {
+      empty: {
+        title: 'No users yet',
+        description: 'Click “Create” to add your first RADIUS user',
+        no_remark: 'No remark',
+      },
+      list: { total: '%{total} users' },
+      filter: { title: 'Filters' },
+      sections: {
+        basic_desc: 'User authentication details',
+        timing: 'Timing',
+        timing_desc: 'Creation and update timestamps',
+      },
+      helpers: {
+        ipv6_prefix_pool: 'Framed-IPv6-Pool name (stateless SLAAC address configuration)',
+        delegated_ipv6_prefix: 'Static Delegated-IPv6-Prefix, e.g. 2001:db8:1234::/48',
+        delegated_ipv6_prefix_pool: 'DHCPv6-PD delegated prefix pool name (RFC 6911 §2.4, distinct from IPv6 prefix pool)',
+        radius_class_inherit: 'RFC 2865 Class, emitted as-is. For ocserv groups use OU=group1;group2; leave blank to inherit the billing profile',
+      },
+    },
+    'radius/profiles': {
+      empty: {
+        title: 'No profiles yet',
+        description: 'Click “Create” to add your first billing profile',
+        no_remark: 'No remark',
+      },
+      list: { total: '%{total} profiles' },
+      filter: { title: 'Filters' },
+    },
+    'radius/online': {
+      empty: {
+        title: 'No online sessions',
+        description: 'No online sessions match the current filters',
+      },
+      list: { total: '%{total} online sessions' },
+      filter: {
+        title: 'Filters',
+        start_time_from: 'Start time from',
+        start_time_to: 'Start time to',
+      },
+    },
+    'radius/accounting': {
+      empty: {
+        title: 'No accounting records',
+        description: 'No accounting records match the current filters',
+      },
+      list: { total: '%{total} records' },
+      filter: {
+        title: 'Filters',
+        start_time_from: 'Start time from',
+        start_time_to: 'Start time to',
+      },
+    },
+    'network/nas': {
+      empty: {
+        title: 'No NAS devices yet',
+        description: 'Click “Create” to add your first NAS device',
+      },
+      list: { total: '%{total} NAS devices' },
+      filter: { title: 'Filters' },
+      sections: { timestamps: { description: 'Creation and update timestamps' } },
+    },
+    'network/nodes': {
+      empty: {
+        title: 'No nodes yet',
+        description: 'Click “Create” to add your first network node',
+        no_remark: 'No remark',
+      },
+      list: { total: '%{total} nodes' },
+      filter: { title: 'Filters' },
+      sections: {
+        timing: 'Timing',
+        timing_desc: 'Creation and update timestamps',
+      },
+    },
+    'system/operators': {
+      empty: {
+        title: 'No operators yet',
+        description: 'Click “Create” to add your first operator',
+        no_remark: 'No remark',
+      },
+      list: { total: '%{total} operators' },
+      filter: { title: 'Filters' },
+      sections: {
+        other: { description: 'Creation and update timestamps' },
+      },
+    },
+    'system/settings': {
+      name: 'System Setting |||| System Settings',
+      fields: {
+        id: 'ID',
+        type: 'Type',
+        name: 'Name',
+        value: 'Value',
+        sort: 'Sort',
+        remark: 'Remark',
+        created_at: 'Created At',
+        updated_at: 'Updated At',
+      },
+      types: {
+        system: 'System',
+        radius: 'RADIUS',
+        security: 'Security',
+        network: 'Network',
+        email: 'Email',
+        other: 'Other',
+      },
+    },
+  },
+  pages: {
+    account_settings: {
+      auth_expired: 'Session expired. Please sign in again.',
+      profile_updated: 'Profile updated',
+      profile_update_failed: 'Failed to update profile: %{message}',
+      password_change_failed: 'Failed to change password: %{message}',
+      realname_required: 'Real name is required',
+    },
+    system_config: {
+      save_failed: 'Failed to save configuration: %{message}',
+      reset_done: 'Reset to defaults',
+      no_items: 'No configuration items to save',
+      default_group_description: '%{group} configuration',
+      reset_items_warning: 'This will clear custom values for the following configuration items:',
+      debug_info: 'Debug information:',
+      debug_schema_count: 'Schema definitions: %{count}',
+      debug_config_count: 'Config values: %{count}',
+      debug_api_url: 'API URL: %{url}',
+      debug_open_console: 'Open the browser console for detailed logs.',
+    },
+  },
+});
 
 export default customEnglishMessages;

@@ -148,25 +148,25 @@ export const SystemConfigPage: React.FC = () => {
       title: translate('pages.system_config.groups.system.title'),
       description: translate('pages.system_config.groups.system.description'),
       icon: <SettingsIcon />,
-      color: '#2e7d32',
+      color: '#059669',
     },
     security: {
       title: translate('pages.system_config.groups.security.title'),
       description: translate('pages.system_config.groups.security.description'),
       icon: <SecurityIcon />,
-      color: '#d32f2f',
+      color: 'theme.palette.error.main',
     },
     ldap: {
       title: translate('pages.system_config.groups.ldap.title'),
       description: translate('pages.system_config.groups.ldap.description'),
       icon: <AccountTreeIcon />,
-      color: '#7b1fa2',
+      color: '#7c3aed',
     },
     eap: {
       title: translate('pages.system_config.groups.eap.title'),
       description: translate('pages.system_config.groups.eap.description'),
       icon: <SecurityIcon />,
-      color: '#0288d1',
+      color: '#0284c7',
     },
   }), [translate]);
 
@@ -376,12 +376,12 @@ export const SystemConfigPage: React.FC = () => {
       );
     },
     onSuccess: () => {
-      notify('配置保存成功', { type: 'success' });
+      notify(translate('pages.system_config.saved'), { type: 'success' });
       queryClient.invalidateQueries({ queryKey: SETTINGS_QUERY_KEY });
     },
     onError: (error: unknown) => {
-      const message = error instanceof Error ? error.message : 'unknown error';
-      notify(`配置保存失败: ${message}`, { type: 'error' });
+      const message = error instanceof Error ? error.message : translate('common.unknown_error');
+      notify(translate('pages.system_config.save_failed', { message }), { type: 'error' });
     },
   });
 
@@ -401,7 +401,7 @@ export const SystemConfigPage: React.FC = () => {
     });
     setConfigs(nextConfigs);
     setResetDialogOpen(false);
-    notify('已重置为默认值', { type: 'info' });
+    notify(translate('pages.system_config.reset_done'), { type: 'info' });
   };
 
   const handleGroupToggle = (group: string) => {
@@ -504,32 +504,32 @@ export const SystemConfigPage: React.FC = () => {
 
   const handleSave = () => {
     if (!schemaQuery.data?.length) {
-      notify('暂无可保存的配置项', { type: 'warning' });
+      notify(translate('pages.system_config.no_items'), { type: 'warning' });
       return;
     }
     saveMutation.mutate({ ...configs });
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: { xs: 1.5, md: 2 } }}>
       {/* 页面标题 */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" gutterBottom>
+      <Box sx={{ mb: 2 }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 650 }} gutterBottom>
           {translate('pages.system_config.title')}
         </Typography>
-        <Typography variant="body1" color="textSecondary">
+        <Typography variant="body2" color="text.secondary">
           {translate('pages.system_config.subtitle')}
         </Typography>
       </Box>
 
       {/* 操作按钮 */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 2, display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         <Button
           variant="contained"
           startIcon={<SaveIcon />}
           onClick={handleSave}
           disabled={saveMutation.isPending || isLoading}
-          sx={{ mr: 2 }}
+
         >
           {saveMutation.isPending ? translate('pages.system_config.saving') : translate('pages.system_config.save')}
         </Button>
@@ -538,7 +538,7 @@ export const SystemConfigPage: React.FC = () => {
           startIcon={<RefreshIcon />}
           onClick={() => setResetDialogOpen(true)}
           disabled={saveMutation.isPending || isLoading}
-          sx={{ mr: 2 }}
+
         >
           {translate('pages.system_config.reset')}
         </Button>
@@ -555,7 +555,7 @@ export const SystemConfigPage: React.FC = () => {
           startIcon={<BackupIcon />}
           onClick={handleBackup}
           disabled={backupLoading}
-          sx={{ ml: 2, mr: 2 }}
+
         >
           {translate('pages.system_config.backup.button', { _: '系统备份' })}
         </Button>
@@ -586,7 +586,7 @@ export const SystemConfigPage: React.FC = () => {
           {orderedGroupEntries.map(([groupKey, groupSchemas]) => {
           const groupConfig = configGroups[groupKey as keyof typeof configGroups] || {
             title: groupKey,
-            description: `${groupKey} 相关配置`,
+            description: translate('pages.system_config.default_group_description', { group: groupKey, _: groupKey }),
             icon: <SettingsIcon />,
             color: '#666',
           };
@@ -623,26 +623,23 @@ export const SystemConfigPage: React.FC = () => {
               </AccordionSummary>
               
               <AccordionDetails>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 3 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 3 }}>
                   {groupSchemas.map((schema) => {
                     const schemaTitle = resolveSchemaTitle(schema);
                     const schemaDescription = resolveSchemaDescription(schema);
                     return (
                       <Box key={schema.key} sx={{ mb: 2 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                          <Typography variant="subtitle2">
-                            {schemaTitle}
-                          </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, mb: 0.25 }}>
                           <Tooltip title={schemaDescription}>
-                            <IconButton size="small">
-                              <InfoIcon fontSize="small" />
+                            <IconButton size="small" aria-label={schemaTitle}>
+                              <InfoIcon sx={{ fontSize: 16 }} />
                             </IconButton>
                           </Tooltip>
-                          <Chip 
-                            label={schema.type} 
-                            size="small" 
+                          <Chip
+                            label={schema.type}
+                            size="small"
                             variant="outlined"
-                            sx={{ ml: 'auto' }}
+                            sx={{ height: 20, fontSize: '0.6875rem' }}
                           />
                         </Box>
                         {renderConfigInput(schema, schemaTitle, schemaDescription)}
@@ -681,15 +678,15 @@ export const SystemConfigPage: React.FC = () => {
         <Alert severity="warning">
           {translate('pages.system_config.no_config_warning')}
           <br />
-          <strong>调试信息：</strong>
+          <strong>{translate('pages.system_config.debug_info')}</strong>
           <br />
-          - 配置schema数量：{schemaQuery.data?.length ?? 0}
+          - {translate('pages.system_config.debug_schema_count', { count: schemaQuery.data?.length ?? 0 })}
           <br />
-          - 配置值数量：{Object.keys(configs).length}
+          - {translate('pages.system_config.debug_config_count', { count: Object.keys(configs).length })}
           <br />
-          - API地址：/api/v1/system/config/schemas
+          - {translate('pages.system_config.debug_api_url', { url: '/api/v1/system/config/schemas' })}
           <br />
-          请打开浏览器控制台查看详细日志。
+          {translate('pages.system_config.debug_open_console')}
         </Alert>
       )}
 
@@ -714,7 +711,7 @@ export const SystemConfigPage: React.FC = () => {
           {translate('pages.system_config.reset_warning')}
           <br />
           <br />
-          <strong>注意：</strong>此操作将清除您对以下配置项的自定义设置：
+          <strong>{translate('pages.system_config.reset_items_warning')}</strong>
           <br />
           {schemaQuery.data?.map(schema => (
             <span key={schema.key}>

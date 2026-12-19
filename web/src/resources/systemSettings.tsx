@@ -15,9 +15,9 @@ import {
   TopToolbar,
   CreateButton,
   ExportButton,
+  useTranslate,
 } from 'react-admin';
 
-// 系统设置列表操作栏
 const SettingsListActions = () => (
   <TopToolbar>
     <FilterButton />
@@ -26,92 +26,162 @@ const SettingsListActions = () => (
   </TopToolbar>
 );
 
-// 系统设置列表
-export const SystemSettingsList = () => (
-  <List actions={<SettingsListActions />} filters={settingsFilters}>
-    <Datagrid rowClick="edit">
-      <TextField source="id" label="ID" />
-      <TextField source="type" label="类型" />
-      <TextField source="name" label="配置名称" />
-      <TextField source="value" label="配置值" />
-      <TextField source="sort" label="排序" />
-      <TextField source="remark" label="备注" />
-      <DateField source="created_at" label="创建时间" showTime />
-      <DateField source="updated_at" label="更新时间" showTime />
-    </Datagrid>
-  </List>
-);
+const useSettingsChoices = () => {
+  const translate = useTranslate();
+  return ['system', 'radius', 'security', 'network', 'email', 'other'].map((id) => ({
+    id,
+    name: translate(`resources.system/settings.types.${id}`, { _: id }),
+  }));
+};
 
-// 筛选器
-const settingsFilters = [
-  <TextInput label="类型" source="type" alwaysOn />,
-  <TextInput label="名称" source="name" />,
-];
+const SettingsFilters = () => {
+  const translate = useTranslate();
+  return [
+    <TextInput
+      key="type"
+      label={translate('resources.system/settings.fields.type')}
+      source="type"
+      alwaysOn
+    />,
+    <TextInput
+      key="name"
+      label={translate('resources.system/settings.fields.name')}
+      source="name"
+    />,
+  ];
+};
 
-// 系统设置编辑
-export const SystemSettingsEdit = () => (
-  <Edit>
-    <SimpleForm>
-      <TextInput source="id" disabled />
-      <SelectInput
-        source="type"
-        label="类型"
-        required
-        choices={[
-          { id: 'system', name: '系统配置' },
-          { id: 'radius', name: 'RADIUS配置' },
-          { id: 'security', name: '安全配置' },
-          { id: 'network', name: '网络配置' },
-          { id: 'email', name: '邮件配置' },
-          { id: 'other', name: '其他配置' },
-        ]}
-      />
-      <TextInput source="name" label="配置名称" required />
-      <TextInput source="value" label="配置值" required multiline rows={3} />
-      <NumberInput source="sort" label="排序" defaultValue={0} />
-      <TextInput source="remark" label="备注" multiline rows={2} />
-    </SimpleForm>
-  </Edit>
-);
+export const SystemSettingsList = () => {
+  const translate = useTranslate();
+  const filters = SettingsFilters();
+  return (
+    <List actions={<SettingsListActions />} filters={filters}>
+      <Datagrid rowClick="edit">
+        <TextField source="id" label={translate('resources.system/settings.fields.id')} />
+        <TextField source="type" label={translate('resources.system/settings.fields.type')} />
+        <TextField source="name" label={translate('resources.system/settings.fields.name')} />
+        <TextField source="value" label={translate('resources.system/settings.fields.value')} />
+        <TextField source="sort" label={translate('resources.system/settings.fields.sort')} />
+        <TextField source="remark" label={translate('resources.system/settings.fields.remark')} />
+        <DateField
+          source="created_at"
+          label={translate('resources.system/settings.fields.created_at')}
+          showTime
+        />
+        <DateField
+          source="updated_at"
+          label={translate('resources.system/settings.fields.updated_at')}
+          showTime
+        />
+      </Datagrid>
+    </List>
+  );
+};
 
-// 系统设置创建
-export const SystemSettingsCreate = () => (
-  <Create>
-    <SimpleForm>
-      <SelectInput
-        source="type"
-        label="类型"
-        required
-        defaultValue="system"
-        choices={[
-          { id: 'system', name: '系统配置' },
-          { id: 'radius', name: 'RADIUS配置' },
-          { id: 'security', name: '安全配置' },
-          { id: 'network', name: '网络配置' },
-          { id: 'email', name: '邮件配置' },
-          { id: 'other', name: '其他配置' },
-        ]}
-      />
-      <TextInput source="name" label="配置名称" required />
-      <TextInput source="value" label="配置值" required multiline rows={3} />
-      <NumberInput source="sort" label="排序" defaultValue={0} />
-      <TextInput source="remark" label="备注" multiline rows={2} />
-    </SimpleForm>
-  </Create>
-);
+export const SystemSettingsEdit = () => {
+  const translate = useTranslate();
+  const choices = useSettingsChoices();
+  return (
+    <Edit>
+      <SimpleForm>
+        <TextInput source="id" disabled />
+        <SelectInput
+          source="type"
+          label={translate('resources.system/settings.fields.type')}
+          required
+          choices={choices}
+        />
+        <TextInput
+          source="name"
+          label={translate('resources.system/settings.fields.name')}
+          required
+        />
+        <TextInput
+          source="value"
+          label={translate('resources.system/settings.fields.value')}
+          required
+          multiline
+          minRows={3}
+        />
+        <NumberInput
+          source="sort"
+          label={translate('resources.system/settings.fields.sort')}
+          defaultValue={0}
+        />
+        <TextInput
+          source="remark"
+          label={translate('resources.system/settings.fields.remark')}
+          multiline
+          minRows={2}
+        />
+      </SimpleForm>
+    </Edit>
+  );
+};
 
-// 系统设置详情
-export const SystemSettingsShow = () => (
-  <Show>
-    <SimpleShowLayout>
-      <TextField source="id" label="ID" />
-      <TextField source="type" label="类型" />
-      <TextField source="name" label="配置名称" />
-      <TextField source="value" label="配置值" />
-      <TextField source="sort" label="排序" />
-      <TextField source="remark" label="备注" />
-      <DateField source="created_at" label="创建时间" showTime />
-      <DateField source="updated_at" label="更新时间" showTime />
-    </SimpleShowLayout>
-  </Show>
-);
+export const SystemSettingsCreate = () => {
+  const translate = useTranslate();
+  const choices = useSettingsChoices();
+  return (
+    <Create>
+      <SimpleForm>
+        <SelectInput
+          source="type"
+          label={translate('resources.system/settings.fields.type')}
+          required
+          defaultValue="system"
+          choices={choices}
+        />
+        <TextInput
+          source="name"
+          label={translate('resources.system/settings.fields.name')}
+          required
+        />
+        <TextInput
+          source="value"
+          label={translate('resources.system/settings.fields.value')}
+          required
+          multiline
+          minRows={3}
+        />
+        <NumberInput
+          source="sort"
+          label={translate('resources.system/settings.fields.sort')}
+          defaultValue={0}
+        />
+        <TextInput
+          source="remark"
+          label={translate('resources.system/settings.fields.remark')}
+          multiline
+          minRows={2}
+        />
+      </SimpleForm>
+    </Create>
+  );
+};
+
+export const SystemSettingsShow = () => {
+  const translate = useTranslate();
+  return (
+    <Show>
+      <SimpleShowLayout>
+        <TextField source="id" label={translate('resources.system/settings.fields.id')} />
+        <TextField source="type" label={translate('resources.system/settings.fields.type')} />
+        <TextField source="name" label={translate('resources.system/settings.fields.name')} />
+        <TextField source="value" label={translate('resources.system/settings.fields.value')} />
+        <TextField source="sort" label={translate('resources.system/settings.fields.sort')} />
+        <TextField source="remark" label={translate('resources.system/settings.fields.remark')} />
+        <DateField
+          source="created_at"
+          label={translate('resources.system/settings.fields.created_at')}
+          showTime
+        />
+        <DateField
+          source="updated_at"
+          label={translate('resources.system/settings.fields.updated_at')}
+          showTime
+        />
+      </SimpleShowLayout>
+    </Show>
+  );
+};

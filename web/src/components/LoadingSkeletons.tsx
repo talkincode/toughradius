@@ -139,7 +139,7 @@ export const FormSkeleton = ({ sections = 3 }: { sections?: number }) => (
  */
 export const ShowSkeleton = () => (
   <Box sx={{ width: '100%', p: { xs: 2, sm: 3, md: 4 } }}>
-    <Stack spacing={3}>
+    <Stack spacing={2}>
       {/* Action bar skeleton */}
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
         <Skeleton variant="rectangular" width={80} height={36} sx={{ borderRadius: 1 }} />

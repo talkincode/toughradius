@@ -367,7 +367,7 @@ const ProfileSearchHeaderCard = () => {
 
           {/* 操作按钮 */}
           <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-            <Tooltip title={translate('ra.action.clear_filters', { _: '清除筛选' })}>
+            <Tooltip title={translate('common.clear_filters', { _: '清除筛选' })}>
               <IconButton
                 onClick={handleClear}
                 size="small"
@@ -584,7 +584,7 @@ const ProfileListContent = () => {
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            共 <strong>{total?.toLocaleString() || 0}</strong> 个策略
+            {translate('resources.radius/profiles.list.total', { total: total?.toLocaleString() || 0 })}
           </Typography>
         </Box>
 
@@ -1051,12 +1051,12 @@ const ProfileHeaderCard = () => {
 
   const handleCopy = useCallback((text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    notify(`${label} 已复制到剪贴板`, { type: 'info' });
+    notify(translate('common.copy_success', { label }), { type: 'info' });
   }, [notify]);
 
   const handleRefresh = useCallback(() => {
     refresh();
-    notify('数据已刷新', { type: 'info' });
+    notify(translate('common.refreshed'), { type: 'info' });
   }, [refresh, notify]);
 
   if (!record) return null;
@@ -1067,7 +1067,7 @@ const ProfileHeaderCard = () => {
     <Card
       elevation={0}
       sx={{
-        borderRadius: 4,
+        borderRadius: '12px',
         background: theme =>
           theme.palette.mode === 'dark'
             ? isEnabled
@@ -1095,16 +1095,16 @@ const ProfileHeaderCard = () => {
         }}
       />
 
-      <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
+      <CardContent sx={{ p: 2.5, position: 'relative', zIndex: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
           {/* 左侧：策略信息 */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Avatar
               sx={{
-                width: 64,
-                height: 64,
+                width: 52,
+                height: 52,
                 bgcolor: isEnabled ? 'primary.main' : 'grey.500',
-                fontSize: '1.5rem',
+                fontSize: '1.125rem',
                 fontWeight: 700,
                 boxShadow: theme => `0 4px 14px ${alpha(isEnabled ? theme.palette.primary.main : theme.palette.grey[500], 0.4)}`,
               }}
@@ -1114,7 +1114,7 @@ const ProfileHeaderCard = () => {
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                 <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  {record.name || <EmptyValue message="未知策略" />}
+                  {record.name || <EmptyValue message={translate('common.unknown_profile')} />}
                 </Typography>
                 <StatusIndicator isEnabled={isEnabled} />
               </Box>
@@ -1123,10 +1123,10 @@ const ProfileHeaderCard = () => {
                   <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
                     ID: {record.id}
                   </Typography>
-                  <Tooltip title="复制策略名称">
+                  <Tooltip title={translate('common.copy_profile_name')}>
                     <IconButton
                       size="small"
-                      onClick={() => handleCopy(record.name!, '策略名称')}
+                      onClick={() => handleCopy(record.name!, translate('common.field_profile_name'))}
                       sx={{ p: 0.5 }}
                     >
                       <CopyIcon sx={{ fontSize: '0.75rem' }} />
@@ -1139,7 +1139,7 @@ const ProfileHeaderCard = () => {
 
           {/* 右侧：操作按钮 */}
           <Box className="no-print" sx={{ display: 'flex', gap: 1 }}>
-            <Tooltip title="打印详情">
+            <Tooltip title={translate('common.print_details')}>
               <IconButton
                 onClick={() => window.print()}
                 sx={{
@@ -1152,7 +1152,7 @@ const ProfileHeaderCard = () => {
                 <PrintIcon />
               </IconButton>
             </Tooltip>
-            <Tooltip title="刷新数据">
+            <Tooltip title={translate('common.refresh_data')}>
               <IconButton
                 onClick={handleRefresh}
                 sx={{
@@ -1307,7 +1307,7 @@ const ProfileDetails = () => {
     <>
       <style>{printStyles}</style>
       <Box className="printable-content" sx={{ width: '100%', p: { xs: 2, sm: 3, md: 4 } }}>
-        <Stack spacing={3}>
+        <Stack spacing={2}>
           {/* 顶部概览卡片 */}
           <ProfileHeaderCard />
 
