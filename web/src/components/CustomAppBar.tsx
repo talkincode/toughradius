@@ -18,6 +18,7 @@ import {
 import {
   AppBar,
   AppBarProps,
+  TitlePortal,
   ToggleThemeButton,
   useRedirect,
   useGetIdentity,
@@ -67,6 +68,32 @@ export const CustomAppBar = (props: AppBarProps) => {
           minHeight: '56px !important',
           height: 56,
           paddingInline: '12px !important',
+        },
+        '& .RaUserMenu-root': {
+          display: 'flex',
+          alignItems: 'center',
+          marginLeft: 0.5,
+          paddingLeft: 1,
+          borderLeft: `1px solid ${theme.palette.divider}`,
+        },
+        '& .RaUserMenu-userButton': {
+          minHeight: 32,
+          padding: '4px 6px',
+          color: theme.palette.text.primary,
+          fontSize: '0.8125rem',
+          fontWeight: 500,
+          '& .MuiButton-startIcon': {
+            marginLeft: 0,
+            marginRight: 6,
+          },
+          '& svg': {
+            fontSize: '20px !important',
+            color: `${iconColor} !important`,
+          },
+        },
+        '& .RaUserMenu-avatar': {
+          width: 26,
+          height: 26,
         },
       }}
     >
@@ -125,7 +152,24 @@ export const CustomAppBar = (props: AppBarProps) => {
           </Typography>
         </Box>
 
-        <Box sx={{ flex: 1 }} />
+        <Box
+          sx={{
+            width: '1px',
+            height: 16,
+            backgroundColor: theme.palette.divider,
+            mx: 1,
+            flexShrink: 0,
+          }}
+        />
+        <TitlePortal
+          sx={{
+            flex: 1,
+            fontSize: '0.8125rem',
+            fontWeight: 500,
+            color: theme.palette.text.secondary,
+            letterSpacing: 0,
+          }}
+        />
 
         <Tooltip title={translate('appbar.switch_language')}>
           <IconButton
@@ -169,7 +213,9 @@ export const CustomAppBar = (props: AppBarProps) => {
               '& button': {
                 width: 32,
                 height: 32,
+                padding: 6,
                 color: iconColor,
+                '& svg': { fontSize: 20 },
               },
             }}
           >

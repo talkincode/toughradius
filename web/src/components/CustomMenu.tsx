@@ -66,21 +66,20 @@ export const CustomMenu = ({ dense, onMenuClick, logout }: MenuProps) => {
         sx={{
           borderTop: `1px solid ${theme.palette.divider}`,
           px: 2,
-          py: 1.5,
+          py: 1.25,
           color: theme.palette.text.disabled,
           fontSize: 11,
-          lineHeight: 1.5,
+          lineHeight: 1.4,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
           '& button': {
-            mt: 1,
             color: theme.palette.text.secondary,
           },
         }}
       >
-        <Box sx={{ fontWeight: 600, color: theme.palette.text.secondary }}>
-          TOUGHRADIUS v9
-        </Box>
-        <Box>{translate('app.copyright', { year: currentYear })}</Box>
-        {logout && <Box>{logout}</Box>}
+        <Box sx={{ fontWeight: 600, letterSpacing: 0.2 }}>ToughRADIUS v9</Box>
+        {logout ? <Box>{logout}</Box> : <Box>© {currentYear}</Box>}
       </Box>
     </Box>
   );

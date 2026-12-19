@@ -115,8 +115,8 @@ export const createAppTheme = (mode: PaletteMode) => {
       ...palette,
     },
     sidebar: {
-      width: 252,
-      closedWidth: 64,
+      width: 236,
+      closedWidth: 60,
     },
     shape: {
       borderRadius: 8,
@@ -331,7 +331,7 @@ export const createAppTheme = (mode: PaletteMode) => {
         styleOverrides: {
           root: {
             borderBottom: `1px solid ${palette.divider}`,
-            padding: '9px 14px',
+            padding: '8px 12px',
             fontSize: '0.8125rem',
             lineHeight: 1.45,
           },
@@ -339,7 +339,7 @@ export const createAppTheme = (mode: PaletteMode) => {
             fontWeight: 600,
             backgroundColor: isDark ? 'rgba(148, 163, 184, 0.06)' : '#f8fafc',
             color: palette.text.secondary,
-            padding: '9px 14px',
+            padding: '9px 12px',
             fontSize: '0.75rem',
             letterSpacing: '0.02em',
             whiteSpace: 'nowrap',
@@ -488,6 +488,16 @@ export const createAppTheme = (mode: PaletteMode) => {
               '& .MuiTypography-root': {
                 fontWeight: 600,
               },
+            },
+          },
+        },
+      },
+      RaToggleThemeButton: {
+        styleOverrides: {
+          root: {
+            color: palette.text.secondary,
+            '& svg': {
+              fontSize: 20,
             },
           },
         },

@@ -37,7 +37,7 @@ import {
   RestorePage as RestoreIcon,
   AccountTree as AccountTreeIcon,
 } from '@mui/icons-material';
-import { useDataProvider, useNotify, useTranslate, useGetList } from 'react-admin';
+import { Title, useDataProvider, useNotify, useTranslate, useGetList } from 'react-admin';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { API_BASE } from '../utils/apiClient';
 
@@ -512,6 +512,7 @@ export const SystemConfigPage: React.FC = () => {
 
   return (
     <Box sx={{ p: { xs: 1.5, md: 2 } }}>
+      <Title title={translate('pages.system_config.title')} />
       {/* 页面标题 */}
       <Box sx={{ mb: 2 }}>
         <Typography variant="h4" component="h1" sx={{ fontWeight: 650 }} gutterBottom>
