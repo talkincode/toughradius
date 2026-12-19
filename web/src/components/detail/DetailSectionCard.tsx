@@ -23,7 +23,7 @@ export const DetailSectionCard = ({
   <Card
     elevation={0}
     sx={{
-      borderRadius: 3,
+      borderRadius: 2,
       border: theme => `1px solid ${theme.palette.divider}`,
       overflow: 'hidden',
       transition: 'all 0.2s ease',
@@ -37,8 +37,8 @@ export const DetailSectionCard = ({
   >
     <Box
       sx={{
-        px: 2.5,
-        py: 2,
+        px: 2,
+        py: 1.5,
         backgroundColor: theme =>
           alpha(
             theme.palette[color].main,
@@ -54,8 +54,8 @@ export const DetailSectionCard = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             borderRadius: 2,
             backgroundColor: theme =>
               alpha(theme.palette[color].main, theme.palette.mode === 'dark' ? 0.3 : 0.15),
@@ -70,7 +70,7 @@ export const DetailSectionCard = ({
             sx={{
               fontWeight: 600,
               color: `${color}.main`,
-              fontSize: '1.1rem',
+              fontSize: '0.9375rem',
             }}
           >
             {title}
@@ -80,7 +80,7 @@ export const DetailSectionCard = ({
               variant="body2"
               sx={{
                 color: 'text.secondary',
-                fontSize: '0.9rem',
+                fontSize: '0.78rem',
                 mt: 0.25,
               }}
             >
@@ -90,7 +90,7 @@ export const DetailSectionCard = ({
         </Box>
       </Box>
     </Box>
-    <CardContent sx={{ p: 2.5 }}>{children}</CardContent>
+    <CardContent sx={{ p: 2 }}>{children}</CardContent>
   </Card>
 );
 

@@ -1,41 +1,45 @@
-import { alpha, createTheme, PaletteMode } from '@mui/material/styles';
+import {
+  alpha,
+  createTheme,
+  type PaletteMode,
+  type ThemeOptions,
+} from '@mui/material/styles';
 
-// 浅色主题配色
 const lightPalette = {
   primary: {
     main: '#2563eb',
     light: '#60a5fa',
-    dark: '#1e40af',
+    dark: '#1d4ed8',
     contrastText: '#ffffff',
   },
   secondary: {
-    main: '#8b5cf6',
+    main: '#7c3aed',
     light: '#a78bfa',
-    dark: '#7c3aed',
+    dark: '#6d28d9',
     contrastText: '#ffffff',
   },
   success: {
-    main: '#10b981',
+    main: '#059669',
     light: '#34d399',
-    dark: '#059669',
+    dark: '#047857',
   },
   warning: {
-    main: '#f59e0b',
+    main: '#d97706',
     light: '#fbbf24',
-    dark: '#d97706',
+    dark: '#b45309',
   },
   error: {
-    main: '#ef4444',
+    main: '#dc2626',
     light: '#f87171',
-    dark: '#dc2626',
+    dark: '#b91c1c',
   },
   info: {
-    main: '#06b6d4',
-    light: '#22d3ee',
-    dark: '#0891b2',
+    main: '#0284c7',
+    light: '#38bdf8',
+    dark: '#0369a1',
   },
   background: {
-    default: '#f8fafc',
+    default: '#f4f6fb',
     paper: '#ffffff',
   },
   text: {
@@ -43,27 +47,26 @@ const lightPalette = {
     secondary: '#64748b',
     disabled: '#94a3b8',
   },
-  divider: 'rgba(100, 116, 139, 0.12)',
+  divider: 'rgba(15, 23, 42, 0.09)',
 };
 
-// 深色主题配色
 const darkPalette = {
   primary: {
-    main: '#3b82f6',
-    light: '#60a5fa',
-    dark: '#2563eb',
-    contrastText: '#ffffff',
+    main: '#60a5fa',
+    light: '#93c5fd',
+    dark: '#3b82f6',
+    contrastText: '#0b1220',
   },
   secondary: {
     main: '#a78bfa',
     light: '#c4b5fd',
     dark: '#8b5cf6',
-    contrastText: '#ffffff',
+    contrastText: '#0b1220',
   },
   success: {
-    main: '#22c55e',
-    light: '#4ade80',
-    dark: '#16a34a',
+    main: '#34d399',
+    light: '#6ee7b7',
+    dark: '#10b981',
   },
   warning: {
     main: '#fbbf24',
@@ -76,34 +79,44 @@ const darkPalette = {
     dark: '#ef4444',
   },
   info: {
-    main: '#22d3ee',
-    light: '#67e8f9',
-    dark: '#06b6d4',
+    main: '#38bdf8',
+    light: '#7dd3fc',
+    dark: '#0ea5e9',
   },
   background: {
-    default: '#0f172a',
-    paper: '#1e293b',
+    default: '#0b1220',
+    paper: '#111c2f',
   },
   text: {
-    primary: '#f1f5f9',
-    secondary: '#cbd5e1',
+    primary: '#e2e8f0',
+    secondary: '#94a3b8',
     disabled: '#64748b',
   },
-  divider: 'rgba(148, 163, 184, 0.12)',
+  divider: 'rgba(148, 163, 184, 0.16)',
 };
 
-/**
- * 创建主题配置
- * @param mode 主题模式：'light' | 'dark'
- */
+type AppThemeOptions = ThemeOptions & {
+  sidebar?: {
+    width: number;
+    closedWidth: number;
+  };
+};
+
 export const createAppTheme = (mode: PaletteMode) => {
   const isDark = mode === 'dark';
   const palette = isDark ? darkPalette : lightPalette;
+  const cardShadow = isDark
+    ? '0 1px 2px rgba(0, 0, 0, 0.28)'
+    : '0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04)';
 
-  return createTheme({
+  const options: AppThemeOptions = {
     palette: {
       mode,
       ...palette,
+    },
+    sidebar: {
+      width: 252,
+      closedWidth: 64,
     },
     shape: {
       borderRadius: 8,
@@ -116,43 +129,30 @@ export const createAppTheme = (mode: PaletteMode) => {
         'Roboto',
         '"Helvetica Neue"',
         'Arial',
+        '"PingFang SC"',
         '"Microsoft YaHei"',
         'sans-serif',
       ].join(','),
-      h1: { 
-        fontWeight: 700, 
-        fontSize: '2.5rem',
-        lineHeight: 1.2,
-      },
-      h2: { 
-        fontWeight: 700, 
-        fontSize: '2rem',
-        lineHeight: 1.3,
-      },
-      h3: { 
-        fontWeight: 600, 
-        fontSize: '1.75rem',
-        lineHeight: 1.3,
-      },
-      h4: { 
-        fontWeight: 600, 
-        fontSize: '1.5rem',
-        lineHeight: 1.4,
-      },
-      h5: { 
-        fontWeight: 600, 
-        fontSize: '1.25rem',
-        lineHeight: 1.4,
-      },
-      h6: { 
-        fontWeight: 600, 
-        fontSize: '1.125rem',
-        lineHeight: 1.5,
-      },
+      fontSize: 14,
+      htmlFontSize: 16,
+      h1: { fontSize: '1.75rem', fontWeight: 700, lineHeight: 1.25, letterSpacing: '-0.02em' },
+      h2: { fontSize: '1.5rem', fontWeight: 700, lineHeight: 1.3, letterSpacing: '-0.015em' },
+      h3: { fontSize: '1.25rem', fontWeight: 650, lineHeight: 1.35 },
+      h4: { fontSize: '1.125rem', fontWeight: 650, lineHeight: 1.4 },
+      h5: { fontSize: '1rem', fontWeight: 650, lineHeight: 1.45 },
+      h6: { fontSize: '0.9375rem', fontWeight: 600, lineHeight: 1.45 },
+      subtitle1: { fontSize: '0.9375rem', fontWeight: 600, lineHeight: 1.45 },
+      subtitle2: { fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1.45 },
+      body1: { fontSize: '0.875rem', lineHeight: 1.55 },
+      body2: { fontSize: '0.8125rem', lineHeight: 1.5 },
       button: {
+        fontSize: '0.8125rem',
         fontWeight: 600,
         textTransform: 'none',
+        letterSpacing: 0,
       },
+      caption: { fontSize: '0.75rem', lineHeight: 1.45 },
+      overline: { fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.08em' },
     },
     components: {
       MuiCssBaseline: {
@@ -160,52 +160,40 @@ export const createAppTheme = (mode: PaletteMode) => {
           body: {
             backgroundColor: palette.background.default,
             color: palette.text.primary,
-            transition: 'background-color 0.3s ease, color 0.3s ease',
+            WebkitFontSmoothing: 'antialiased',
+            MozOsxFontSmoothing: 'grayscale',
           },
           '#root': {
             backgroundColor: palette.background.default,
+          },
+          '::selection': {
+            backgroundColor: alpha(palette.primary.main, 0.18),
           },
           '*::-webkit-scrollbar': {
             width: '8px',
             height: '8px',
           },
           '*::-webkit-scrollbar-track': {
-            background: isDark ? '#1e293b' : '#f1f5f9',
+            background: 'transparent',
           },
           '*::-webkit-scrollbar-thumb': {
-            background: isDark ? '#475569' : '#cbd5e1',
-            borderRadius: '4px',
+            background: isDark ? 'rgba(148, 163, 184, 0.3)' : 'rgba(100, 116, 139, 0.24)',
+            borderRadius: '999px',
             '&:hover': {
-              background: isDark ? '#64748b' : '#94a3b8',
+              background: isDark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(100, 116, 139, 0.4)',
             },
           },
-          // 强制菜单图标始终使用浅色
-          '.RaMenuItemLink-icon': {
-            color: 'rgba(255, 255, 255, 0.85) !important',
-          },
-          '.RaMenuItemLink-root:hover .RaMenuItemLink-icon': {
-            color: '#ffffff !important',
-          },
-          '.RaMenuItemLink-active .RaMenuItemLink-icon': {
-            color: '#ffffff !important',
+          '.no-print': {},
+          '@media print': {
+            body: { backgroundColor: '#fff' },
           },
         },
       },
       MuiPaper: {
         styleOverrides: {
           root: {
-            borderRadius: 12,
-            border: `1px solid ${isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(100, 116, 139, 0.12)'}`,
-            boxShadow: isDark 
-              ? '0 1px 3px 0 rgba(0, 0, 0, 0.3)' 
-              : '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
             backgroundImage: 'none',
-            transition: 'all 0.3s ease',
-          },
-          elevation1: {
-            boxShadow: isDark
-              ? '0 2px 4px 0 rgba(0, 0, 0, 0.4)'
-              : '0 2px 4px 0 rgba(0, 0, 0, 0.06)',
+            borderRadius: 12,
           },
         },
       },
@@ -215,16 +203,19 @@ export const createAppTheme = (mode: PaletteMode) => {
         },
         styleOverrides: {
           root: {
-            borderRadius: 16,
-            border: `1px solid ${isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(100, 116, 139, 0.12)'}`,
-            boxShadow: isDark
-              ? '0 1px 3px 0 rgba(0, 0, 0, 0.3)'
-              : '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
-            transition: 'all 0.3s ease',
-            '&:hover': {
-              boxShadow: isDark
-                ? '0 4px 12px 0 rgba(0, 0, 0, 0.4)'
-                : '0 4px 12px 0 rgba(0, 0, 0, 0.08)',
+            borderRadius: 12,
+            border: `1px solid ${palette.divider}`,
+            boxShadow: cardShadow,
+            backgroundImage: 'none',
+          },
+        },
+      },
+      MuiCardContent: {
+        styleOverrides: {
+          root: {
+            padding: 20,
+            '&:last-child': {
+              paddingBottom: 20,
             },
           },
         },
@@ -235,19 +226,24 @@ export const createAppTheme = (mode: PaletteMode) => {
         },
         styleOverrides: {
           root: {
+            minHeight: 34,
             borderRadius: 8,
-            textTransform: 'none',
+            paddingInline: 14,
+            paddingBlock: 6,
             fontWeight: 600,
-            paddingInline: 20,
-            paddingBlock: 10,
-            transition: 'all 0.2s ease',
+            boxShadow: 'none',
+          },
+          sizeSmall: {
+            minHeight: 30,
+            paddingInline: 10,
+            paddingBlock: 4,
+            fontSize: '0.75rem',
           },
           contained: {
-            boxShadow: 'none',
             '&:hover': {
               boxShadow: isDark
-                ? '0 4px 8px 0 rgba(0, 0, 0, 0.3)'
-                : '0 4px 8px 0 rgba(0, 0, 0, 0.1)',
+                ? '0 4px 10px rgba(0, 0, 0, 0.25)'
+                : '0 4px 10px rgba(37, 99, 235, 0.16)',
             },
           },
         },
@@ -256,49 +252,78 @@ export const createAppTheme = (mode: PaletteMode) => {
         styleOverrides: {
           root: {
             borderRadius: 8,
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              backgroundColor: alpha(palette.primary.main, 0.08),
-            },
+            padding: 7,
+          },
+          sizeSmall: {
+            padding: 5,
           },
         },
       },
       MuiTextField: {
+        defaultProps: {
+          variant: 'outlined',
+          margin: 'dense',
+          size: 'small',
+          fullWidth: true,
+        },
         styleOverrides: {
           root: {
             '& .MuiOutlinedInput-root': {
               borderRadius: 8,
-              transition: 'all 0.2s ease',
+              fontSize: '0.875rem',
+              backgroundColor: isDark ? 'rgba(2, 8, 20, 0.28)' : 'rgba(248, 250, 252, 0.75)',
               '&:hover .MuiOutlinedInput-notchedOutline': {
                 borderColor: palette.primary.main,
               },
             },
+            '& .MuiOutlinedInput-input': {
+              paddingTop: 9,
+              paddingBottom: 9,
+            },
+          },
+        },
+      },
+      MuiFormControl: {
+        defaultProps: {
+          variant: 'outlined',
+          margin: 'dense',
+          size: 'small',
+          fullWidth: true,
+        },
+      },
+      MuiInputLabel: {
+        styleOverrides: {
+          root: {
+            fontSize: '0.8125rem',
+          },
+        },
+      },
+      MuiFormHelperText: {
+        styleOverrides: {
+          root: {
+            fontSize: '0.75rem',
+            marginLeft: 2,
+            marginTop: 4,
           },
         },
       },
       MuiAppBar: {
         styleOverrides: {
           root: {
-            // 浅色主题使用纯白背景，深色主题使用深色
-            backgroundColor: isDark ? '#1e293b' : '#ffffff',
-            color: isDark ? '#f1f5f9' : '#1f2937',
-            borderBottom: isDark 
-              ? '1px solid rgba(148, 163, 184, 0.2)' 
-              : '1px solid rgba(229, 231, 235, 0.8)',
-            boxShadow: isDark 
-              ? 'none' 
-              : '0 1px 3px 0 rgba(0, 0, 0, 0.05)',
-            transition: 'all 0.3s ease',
+            backgroundImage: 'none',
+            backgroundColor: isDark ? 'rgba(17, 28, 47, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+            color: palette.text.primary,
+            borderBottom: `1px solid ${palette.divider}`,
+            boxShadow: 'none',
+            backdropFilter: 'blur(12px)',
           },
         },
       },
       MuiDrawer: {
         styleOverrides: {
           paper: {
-            // 浅色主题使用深蓝色系，深色主题保持深灰
-            backgroundColor: isDark ? '#1e293b' : '#1e40af',
             borderRight: 'none',
-            transition: 'all 0.3s ease',
+            backgroundColor: isDark ? '#0f1a2d' : '#ffffff',
           },
         },
       },
@@ -306,18 +331,17 @@ export const createAppTheme = (mode: PaletteMode) => {
         styleOverrides: {
           root: {
             borderBottom: `1px solid ${palette.divider}`,
-            padding: '8px 16px',
-            fontSize: '0.875rem',
-            lineHeight: 1.4,
+            padding: '9px 14px',
+            fontSize: '0.8125rem',
+            lineHeight: 1.45,
           },
           head: {
             fontWeight: 600,
-            backgroundColor: isDark ? '#1e293b' : '#f8fafc',
-            color: palette.text.primary,
-            padding: '10px 16px',
-            fontSize: '0.8125rem',
-            textTransform: 'none',
-            letterSpacing: '0.01em',
+            backgroundColor: isDark ? 'rgba(148, 163, 184, 0.06)' : '#f8fafc',
+            color: palette.text.secondary,
+            padding: '9px 14px',
+            fontSize: '0.75rem',
+            letterSpacing: '0.02em',
             whiteSpace: 'nowrap',
           },
         },
@@ -325,8 +349,106 @@ export const createAppTheme = (mode: PaletteMode) => {
       MuiChip: {
         styleOverrides: {
           root: {
+            height: 26,
             borderRadius: 6,
-            fontWeight: 500,
+            fontWeight: 600,
+            fontSize: '0.75rem',
+          },
+          sizeSmall: {
+            height: 22,
+            fontSize: '0.6875rem',
+          },
+          label: {
+            paddingLeft: 8,
+            paddingRight: 8,
+          },
+        },
+      },
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: {
+            fontSize: '0.75rem',
+            borderRadius: 6,
+            padding: '6px 10px',
+          },
+        },
+      },
+      MuiDialog: {
+        styleOverrides: {
+          paper: {
+            borderRadius: 12,
+          },
+        },
+      },
+      MuiDialogTitle: {
+        styleOverrides: {
+          root: {
+            fontSize: '1rem',
+            fontWeight: 650,
+            padding: '18px 20px 10px',
+          },
+        },
+      },
+      MuiDialogContent: {
+        styleOverrides: {
+          root: {
+            padding: '8px 20px',
+          },
+        },
+      },
+      MuiDialogActions: {
+        styleOverrides: {
+          root: {
+            padding: '12px 20px 16px',
+          },
+        },
+      },
+      MuiAccordion: {
+        styleOverrides: {
+          root: {
+            borderRadius: 10,
+            border: `1px solid ${palette.divider}`,
+            boxShadow: 'none',
+            backgroundImage: 'none',
+            '&:before': { display: 'none' },
+            '&.Mui-expanded': { margin: 0 },
+          },
+        },
+      },
+      MuiAccordionSummary: {
+        styleOverrides: {
+          root: {
+            minHeight: 52,
+          },
+          content: {
+            marginTop: 10,
+            marginBottom: 10,
+          },
+        },
+      },
+      MuiAlert: {
+        styleOverrides: {
+          root: {
+            borderRadius: 10,
+            fontSize: '0.8125rem',
+            paddingTop: 6,
+            paddingBottom: 6,
+          },
+        },
+      },
+      MuiList: {
+        styleOverrides: {
+          root: {
+            paddingTop: 4,
+            paddingBottom: 4,
+          },
+        },
+      },
+      MuiMenuItem: {
+        styleOverrides: {
+          root: {
+            fontSize: '0.8125rem',
+            minHeight: 36,
           },
         },
       },
@@ -335,127 +457,107 @@ export const createAppTheme = (mode: PaletteMode) => {
           root: {
             borderRadius: 8,
             marginInline: 8,
-            marginBlock: 3,
-            paddingBlock: 8,
-            paddingInline: 12,
-            // 菜单项始终使用浅色文字
-            color: 'rgba(255, 255, 255, 0.9) !important',
-            transition: 'all 0.2s ease',
-            '& .RaMenuItemLink-label': {
-              fontWeight: 500,
-              fontSize: '0.80rem',
-              color: 'rgba(255, 255, 255, 0.9) !important',
-            },
+            marginBlock: 2,
+            paddingBlock: 7,
+            paddingInline: 10,
+            minHeight: 38,
+            color: palette.text.secondary,
             '& .RaMenuItemLink-icon': {
-              color: 'rgba(255, 255, 255, 0.85) !important',
-              fontSize: '1.25rem',
+              minWidth: 34,
+              color: 'inherit',
+              '& svg': {
+                fontSize: 20,
+              },
+            },
+            '& .MuiTypography-root': {
+              fontWeight: 500,
+              fontSize: '0.8125rem',
+              letterSpacing: 0,
             },
             '&:hover': {
-              backgroundColor: 'rgba(255, 255, 255, 0.12)',
-              color: '#ffffff !important',
-              '& .RaMenuItemLink-label': {
-                color: '#ffffff !important',
-              },
-              '& .RaMenuItemLink-icon': {
-                color: '#ffffff !important',
-                transform: 'scale(1.05)',
-              },
+              backgroundColor: alpha(palette.primary.main, isDark ? 0.14 : 0.06),
+              color: palette.text.primary,
             },
             '&.RaMenuItemLink-active': {
-              backgroundColor: 'rgba(59, 130, 246, 0.4)',
-              color: '#ffffff !important',
+              backgroundColor: alpha(palette.primary.main, isDark ? 0.22 : 0.1),
+              color: palette.primary.main,
               fontWeight: 600,
-              '& .RaMenuItemLink-label': {
-                color: '#ffffff !important',
-              },
               '& .RaMenuItemLink-icon': {
-                color: '#ffffff !important',
+                color: palette.primary.main,
+              },
+              '& .MuiTypography-root': {
+                fontWeight: 600,
               },
             },
-          },
-          icon: {
-            // 菜单图标始终使用浅色，添加 !important 确保优先级
-            color: 'rgba(255, 255, 255, 0.85) !important',
-            transition: 'all 0.2s ease',
           },
         },
       },
-      RaLayout: {
+      RaSidebar: {
         styleOverrides: {
           root: {
-            backgroundColor: palette.background.default,
-            transition: 'background-color 0.3s ease',
+            '& .MuiPaper-root': {
+              borderRight: `1px solid ${palette.divider}`,
+            },
           },
         },
       },
       RaDatagrid: {
         styleOverrides: {
           root: {
-            backgroundColor: palette.background.paper,
-            // 统一表格边距
-            '& .MuiTableContainer-root': {
-              padding: '0 8px',
-            },
-            '& .MuiTable-root': {
-              borderCollapse: 'separate',
-              borderSpacing: 0,
-            },
             '& .RaDatagrid-headerCell': {
               fontWeight: 600,
-              backgroundColor: isDark ? '#1e293b' : '#f8fafc',
-              padding: '10px 16px',
-              fontSize: '0.8125rem',
-              color: palette.text.primary,
-              borderBottom: `2px solid ${isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(100, 116, 139, 0.15)'}`,
+              backgroundColor: isDark ? 'rgba(148, 163, 184, 0.06)' : '#f8fafc',
+              padding: '10px 14px',
+              fontSize: '0.75rem',
+              color: palette.text.secondary,
+              borderBottom: `1px solid ${palette.divider}`,
               whiteSpace: 'nowrap',
-              '&:first-of-type': {
-                paddingLeft: 24,
-              },
-              '&:last-of-type': {
-                paddingRight: 24,
-              },
+              '&:first-of-type': { paddingLeft: 20 },
+              '&:last-of-type': { paddingRight: 20 },
             },
             '& .RaDatagrid-rowCell': {
-              padding: '8px 16px',
-              fontSize: '0.875rem',
-              lineHeight: 1.4,
+              padding: '10px 14px',
+              fontSize: '0.8125rem',
+              lineHeight: 1.45,
               verticalAlign: 'middle',
-              '&:first-of-type': {
-                paddingLeft: 24,
-              },
-              '&:last-of-type': {
-                paddingRight: 24,
-              },
+              borderBottom: `1px solid ${palette.divider}`,
+              '&:first-of-type': { paddingLeft: 20 },
+              '&:last-of-type': { paddingRight: 20 },
             },
             '& .RaDatagrid-row': {
               transition: 'background-color 0.15s ease',
               '&:hover': {
-                backgroundColor: isDark 
-                  ? alpha(palette.primary.main, 0.08)
-                  : alpha(palette.primary.main, 0.04),
+                backgroundColor: alpha(palette.primary.main, isDark ? 0.1 : 0.04),
               },
             },
             '& .RaDatagrid-clickableRow': {
               cursor: 'pointer',
             },
-            // 复选框列统一宽度
             '& .RaDatagrid-checkbox': {
-              padding: '8px 8px 8px 16px',
-              width: 48,
+              padding: '10px 6px 10px 14px',
+              width: 44,
             },
             '& .RaDatagrid-headerCheckbox': {
-              padding: '10px 8px 10px 16px',
-              width: 48,
+              padding: '10px 6px 10px 14px',
+              width: 44,
+            },
+          },
+        },
+      },
+      RaSimpleForm: {
+        styleOverrides: {
+          root: {
+            '& .RaSimpleForm-toolbar': {
+              marginBottom: 16,
             },
           },
         },
       },
     },
-  });
+  };
+
+  return createTheme(options);
 };
 
-// 默认导出浅色主题（向后兼容）
 export const theme = createAppTheme('light');
-
-// 深色主题
 export const darkTheme = createAppTheme('dark');

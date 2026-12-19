@@ -20,13 +20,13 @@ const CustomLoading = () => (
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: '100vh',
-      backgroundColor: '#f8fafc',
+      backgroundColor: theme => theme.palette.background.default,
       gap: 2,
     }}
   >
     <CircularProgress size={40} sx={{ color: '#2563eb' }} />
-    <Typography variant="body1" color="text.secondary" sx={{ color: '#64748b' }}>
-      正在加载...
+    <Typography variant="caption" color="text.secondary" sx={{ letterSpacing: 1.4 }}>
+      TOUGHRADIUS
     </Typography>
   </Box>
 );
@@ -79,7 +79,7 @@ const App = () => (
     i18nProvider={i18nProvider}
     dashboard={Dashboard}
     loginPage={LoginPage}
-    title="TOUGHRADIUS v9"
+    title="ToughRADIUS"
     theme={theme}
     darkTheme={darkTheme}
     defaultTheme="light"

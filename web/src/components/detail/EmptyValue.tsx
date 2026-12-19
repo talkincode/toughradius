@@ -1,28 +1,29 @@
 import { Box, Typography } from '@mui/material';
+import { useTranslate } from 'react-admin';
 
 export interface EmptyValueProps {
   message?: string;
 }
 
 /**
- * 空态组件
- * 用于在详情页中显示空值占位符
+ * Renders a muted placeholder for missing detail values.
  */
-export const EmptyValue = ({ message = '暂无数据' }: EmptyValueProps) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 0.5,
-      color: 'text.disabled',
-      fontStyle: 'italic',
-      fontSize: '0.85rem',
-    }}
-  >
-    <Typography variant="body2" sx={{ opacity: 0.6 }}>
-      {message}
-    </Typography>
-  </Box>
-);
+export const EmptyValue = ({ message }: EmptyValueProps) => {
+  const translate = useTranslate();
+  return (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        color: 'text.disabled',
+        fontSize: '0.8125rem',
+      }}
+    >
+      <Typography variant="body2" sx={{ opacity: 0.72, fontSize: 'inherit' }}>
+        {message ?? translate('common.no_data')}
+      </Typography>
+    </Box>
+  );
+};
 
 export default EmptyValue;

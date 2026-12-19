@@ -108,7 +108,7 @@ export default function AccountSettings() {
 
   const handleAuthError = (error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
-      notify('认证已过期，请重新登录', { type: 'error' });
+      notify(translate('pages.account_settings.auth_expired'), { type: 'error' });
       clearAuthStorage();
       window.location.href = '/login';
       return true;
@@ -172,35 +172,35 @@ export default function AccountSettings() {
       }
       queryClient.setQueryData(ACCOUNT_QUERY_KEY, data);
       queryClient.invalidateQueries({ queryKey: ['auth', 'getIdentity'] });
-      notify('用户信息更新成功');
+      notify(translate('pages.account_settings.profile_updated'), { type: 'success' });
     },
     onError: error => {
       if (handleAuthError(error)) {
         return;
       }
-      const message = error instanceof Error ? error.message : '未知错误';
-      notify(`更新用户信息失败: ${message}`, { type: 'error' });
+      const message = error instanceof Error ? error.message : translate('common.unknown_error');
+      notify(translate('pages.account_settings.profile_update_failed', { message }), { type: 'error' });
     },
   });
 
   const passwordMutation = useApiMutation<{ message?: string }>({
     onSuccess: () => {
-      notify('密码修改成功');
+      notify(translate('pages.account_settings.password_changed'), { type: 'success' });
       setPasswordForm({ newPassword: '', confirmPassword: '' });
     },
     onError: error => {
       if (handleAuthError(error)) {
         return;
       }
-      const message = error instanceof Error ? error.message : '未知错误';
-      notify(`密码修改失败: ${message}`, { type: 'error' });
+      const message = error instanceof Error ? error.message : translate('common.unknown_error');
+      notify(translate('pages.account_settings.password_change_failed', { message }), { type: 'error' });
     },
   });
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileForm.realname || !profileForm.realname.trim()) {
-      notify('真实姓名不能为空', { type: 'error' });
+      notify(translate('pages.account_settings.realname_required'), { type: 'error' });
       return;
     }
     const requestData: Record<string, string> = {
@@ -231,12 +231,12 @@ export default function AccountSettings() {
     e.preventDefault();
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      notify('新密码和确认密码不一致', { type: 'error' });
+      notify(translate('pages.account_settings.password_mismatch'), { type: 'error' });
       return;
     }
 
     if (passwordForm.newPassword.length < 6) {
-      notify('新密码长度至少6位', { type: 'error' });
+      notify(translate('pages.account_settings.password_length_error'), { type: 'error' });
       return;
     }
 
@@ -258,10 +258,10 @@ export default function AccountSettings() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: { xs: 1.5, md: 2 } }}>
       <Card>
-        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-          <Typography variant="h5" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
+        <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+          <Typography variant="h4" gutterBottom sx={{ mb: 2, fontWeight: 650 }}>
             {translate('pages.account_settings.title')}
           </Typography>
 
@@ -281,7 +281,7 @@ export default function AccountSettings() {
               sx={{
                 backgroundColor: `${ACCOUNT_GROUPS.profile.color}08`,
                 borderLeft: `4px solid ${ACCOUNT_GROUPS.profile.color}`,
-                minHeight: 64,
+                minHeight: 52,
                 '& .MuiAccordionSummary-content': {
                   alignItems: 'center',
                   my: 1,
@@ -304,7 +304,7 @@ export default function AccountSettings() {
             </AccordionSummary>
             <AccordionDetails sx={{ px: 3, py: 3 }}>
               <form onSubmit={handleProfileSubmit}>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 3 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 3 }}>
                   <TextField
                     fullWidth
                     label={translate('pages.account_settings.fields.username')}
@@ -312,7 +312,7 @@ export default function AccountSettings() {
                     onChange={(e) => setProfileForm({ ...profileForm, username: e.target.value })}
                     required
                     helperText={translate('pages.account_settings.fields.username_helper')}
-                    size="medium"
+                    size="small"
                   />
                   <TextField
                     fullWidth
@@ -320,7 +320,7 @@ export default function AccountSettings() {
                     value={profileForm.realname}
                     onChange={(e) => setProfileForm({ ...profileForm, realname: e.target.value })}
                     required
-                    size="medium"
+                    size="small"
                   />
                   <TextField
                     fullWidth
@@ -328,7 +328,7 @@ export default function AccountSettings() {
                     value={profileForm.mobile}
                     onChange={(e) => setProfileForm({ ...profileForm, mobile: e.target.value })}
                     helperText={translate('pages.account_settings.fields.mobile_helper')}
-                    size="medium"
+                    size="small"
                   />
                   <TextField
                     fullWidth
@@ -337,7 +337,7 @@ export default function AccountSettings() {
                     value={profileForm.email}
                     onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
                     helperText={translate('pages.account_settings.fields.email_helper')}
-                    size="medium"
+                    size="small"
                   />
                   <TextField
                     fullWidth
@@ -346,25 +346,26 @@ export default function AccountSettings() {
                     rows={3}
                     value={profileForm.remark}
                     onChange={(e) => setProfileForm({ ...profileForm, remark: e.target.value })}
-                    size="medium"
+                    size="small"
                   />
 
                   {/* 只读信息 */}
-                  <Alert 
-                    severity="info" 
-                    sx={{ mt: 2 }}
+                  <Alert
+                    severity="info"
+                    sx={{ mt: 2, gridColumn: '1 / -1' }}
                     icon={<InfoIcon />}
                   >
                     <Typography variant="subtitle2" sx={{ mb: 1, fontSize: { xs: '0.875rem', sm: '1rem' } }}>
                       {translate('pages.account_settings.permission_info')}
                     </Typography>
-                    <Box sx={{ 
-                      display: 'flex', 
+                    <Box sx={{
+                      display: 'flex',
                       flexDirection: { xs: 'column', sm: 'row' },
-                      gap: { xs: 1, sm: 3 } 
+                      flexWrap: 'wrap',
+                      gap: { xs: 0.5, sm: 2 },
                     }}>
                       <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
-                        <strong>{translate('pages.account_settings.permission_level')}：</strong>
+                        <strong>{translate('pages.account_settings.permission_level')}: </strong>{' '}
                         <span
                           style={{
                             color:
@@ -379,7 +380,7 @@ export default function AccountSettings() {
                         </span>
                       </Typography>
                       <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
-                        <strong>{translate('pages.account_settings.account_status')}：</strong>
+                        <strong>{translate('pages.account_settings.account_status')}: </strong>{' '}
                         <span style={{ color: userInfo.status === 'enabled' ? '#2e7d32' : '#757575' }}>
                           {getStatusLabel(userInfo.status)}
                         </span>
@@ -387,7 +388,7 @@ export default function AccountSettings() {
                     </Box>
                   </Alert>
 
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: { xs: 2, sm: 3 } }}>
+                  <Box sx={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', mt: { xs: 1.5, sm: 2 } }}>
                     <Button
                       type="submit"
                       variant="contained"
@@ -422,7 +423,7 @@ export default function AccountSettings() {
               sx={{
                 backgroundColor: `${ACCOUNT_GROUPS.password.color}08`,
                 borderLeft: `4px solid ${ACCOUNT_GROUPS.password.color}`,
-                minHeight: 64,
+                minHeight: 52,
                 '& .MuiAccordionSummary-content': {
                   alignItems: 'center',
                   my: 1,
@@ -454,7 +455,7 @@ export default function AccountSettings() {
                   </Alert>
 
                   {/* 密码输入框区域 */}
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: 3 }}>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 3 }}>
                     <TextField
                       fullWidth
                       label={translate('pages.account_settings.new_password')}
@@ -462,7 +463,7 @@ export default function AccountSettings() {
                       value={passwordForm.newPassword}
                       onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
                       required
-                      size="medium"
+                      size="small"
                     />
 
                     <TextField
@@ -478,11 +479,11 @@ export default function AccountSettings() {
                           ? translate('pages.account_settings.password_mismatch')
                           : ''
                       }
-                      size="medium"
+                      size="small"
                     />
                   </Box>
 
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: { xs: 2, sm: 3 } }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
                     <Button
                       type="submit"
                       variant="contained"

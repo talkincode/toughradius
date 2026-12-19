@@ -1,18 +1,33 @@
 import { useState } from 'react';
-import { useLogin, useNotify, useTranslate } from 'react-admin';
+import {
+  useLogin,
+  useLocaleState,
+  useNotify,
+  useSetLocale,
+  useTranslate,
+} from 'react-admin';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Box,
   Card,
-  CardContent,
   TextField,
   Button,
   Typography,
   InputAdornment,
   IconButton,
   CircularProgress,
+  Divider,
+  Stack,
 } from '@mui/material';
-import { Visibility, VisibilityOff, Person, Lock } from '@mui/icons-material';
+import {
+  Visibility,
+  VisibilityOff,
+  PersonOutline,
+  LockOutlined,
+  LanguageOutlined,
+} from '@mui/icons-material';
+
+const logoSrc = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}toughradius.svg`;
 
 export const LoginPage = () => {
   const [username, setUsername] = useState('');
@@ -23,10 +38,12 @@ export const LoginPage = () => {
   const notify = useNotify();
   const translate = useTranslate();
   const queryClient = useQueryClient();
+  const [locale] = useLocaleState();
+  const setLocale = useSetLocale();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!username || !password) {
       notify(translate('validation.required'), { type: 'warning' });
       return;
@@ -35,11 +52,11 @@ export const LoginPage = () => {
     setLoading(true);
     try {
       await login({ username, password });
-      // Ensure AppBar UserMenu picks up the newly stored identity.
       await queryClient.invalidateQueries({ queryKey: ['auth', 'getIdentity'] });
       await queryClient.invalidateQueries({ queryKey: ['auth', 'getPermissions'] });
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : translate('auth.login_error');
+      const errorMessage =
+        error instanceof Error ? error.message : translate('auth.login_error');
       notify(errorMessage, { type: 'error' });
       setLoading(false);
     }
@@ -48,27 +65,52 @@ export const LoginPage = () => {
   return (
     <Box
       sx={{
+        position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        p: 2,
+        background:
+          'radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.34), transparent 40%), radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.2), transparent 42%), linear-gradient(135deg, #081120 0%, #0f2542 52%, #081120 100%)',
       }}
     >
-      <Card sx={{ minWidth: 400, maxWidth: 500, borderRadius: 2, boxShadow: 3 }}>
-        <CardContent sx={{ p: 4 }}>
-          <Box sx={{ mb: 4, textAlign: 'center' }}>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: '#1e40af', mb: 1 }}>
+      <Card
+        sx={{
+          width: '100%',
+          maxWidth: 420,
+          borderRadius: '12px',
+          border: '1px solid rgba(148, 163, 184, 0.22)',
+          backgroundColor: 'rgba(255, 255, 255, 0.98)',
+          color: '#0f172a',
+          boxShadow: '0 24px 64px rgba(2, 8, 20, 0.45)',
+        }}
+      >
+        <Box sx={{ p: { xs: 3, sm: 4 } }}>
+          <Stack alignItems="center" spacing={1} sx={{ mb: 3 }}>
+            <Box component="img" src={logoSrc} alt="" sx={{ width: 44, height: 44 }} />
+            <Typography
+              component="h1"
+              sx={{
+                fontSize: 22,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: '#0f172a',
+              }}
+            >
               {translate('app.title')}
             </Typography>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            <Typography
+              variant="body2"
+              sx={{ color: '#64748b', textAlign: 'center', fontSize: 13 }}
+            >
               {translate('app.subtitle')}
             </Typography>
-          </Box>
+          </Stack>
 
           <form onSubmit={handleSubmit}>
-            <Box sx={{ mb: 3 }}>
+            <Stack spacing={2}>
               <TextField
                 fullWidth
                 label={translate('auth.username')}
@@ -76,17 +118,18 @@ export const LoginPage = () => {
                 onChange={(e) => setUsername(e.target.value)}
                 disabled={loading}
                 autoFocus
+                required
+                autoComplete="username"
+                size="small"
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Person color="action" />
+                      <PersonOutline sx={{ fontSize: 18, color: '#94a3b8' }} />
                     </InputAdornment>
                   ),
                 }}
               />
-            </Box>
 
-            <Box sx={{ mb: 3 }}>
               <TextField
                 fullWidth
                 label={translate('auth.password')}
@@ -94,10 +137,13 @@ export const LoginPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
+                required
+                autoComplete="current-password"
+                size="small"
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <Lock color="action" />
+                      <LockOutlined sx={{ fontSize: 18, color: '#94a3b8' }} />
                     </InputAdornment>
                   ),
                   endAdornment: (
@@ -106,44 +152,60 @@ export const LoginPage = () => {
                         onClick={() => setShowPassword(!showPassword)}
                         edge="end"
                         disabled={loading}
+                        size="small"
+                        aria-label="toggle password visibility"
                       >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                        {showPassword ? (
+                          <VisibilityOff fontSize="small" />
+                        ) : (
+                          <Visibility fontSize="small" />
+                        )}
                       </IconButton>
                     </InputAdornment>
                   ),
                 }}
               />
-            </Box>
 
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              size="large"
-              disabled={loading}
-              sx={{
-                mt: 2,
-                py: 1.5,
-                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #5568d3 0%, #6a4291 100%)',
-                },
-              }}
-            >
-              {loading ? (
-                <CircularProgress size={24} color="inherit" />
-              ) : (
-                translate('auth.sign_in')
-              )}
-            </Button>
+              <Button
+                type="submit"
+                fullWidth
+                variant="contained"
+                disabled={loading}
+                sx={{ mt: 0.5, minHeight: 40 }}
+              >
+                {loading ? (
+                  <CircularProgress size={18} color="inherit" />
+                ) : (
+                  translate('auth.sign_in')
+                )}
+              </Button>
+            </Stack>
           </form>
 
-          <Box sx={{ mt: 3, textAlign: 'center' }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              ToughRADIUS v9 © {new Date().getFullYear()}
+          <Divider sx={{ my: 2.5 }} />
+
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 2,
+            }}
+          >
+            <Typography variant="caption" sx={{ color: '#94a3b8' }}>
+              {translate('app.copyright', { year: new Date().getFullYear() })}
             </Typography>
+            <Button
+              size="small"
+              variant="text"
+              startIcon={<LanguageOutlined sx={{ fontSize: 16 }} />}
+              onClick={() => setLocale(locale === 'zh-CN' ? 'en-US' : 'zh-CN')}
+              sx={{ color: '#475569', fontSize: 12, minHeight: 28 }}
+            >
+              {locale === 'zh-CN' ? 'English' : '简体中文'}
+            </Button>
           </Box>
-        </CardContent>
+        </Box>
       </Card>
     </Box>
   );

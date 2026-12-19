@@ -2,7 +2,7 @@ import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import OnlinePredictionOutlinedIcon from '@mui/icons-material/OnlinePredictionOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import SwapVertOutlinedIcon from '@mui/icons-material/SwapVertOutlined';
-import Grid from '@mui/material/GridLegacy';
+import Grid from '@mui/material/Grid';
 import {
   Box,
   Card,
@@ -99,34 +99,49 @@ const Dashboard = () => {
 
   const stats = statsPayload ?? emptyStats;
 
-  const dateFormatter = useMemo(() => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }), []);
-  const hourFormatter = useMemo(
-    () => new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }),
+  const dateFormatter = useMemo(
+    () => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }),
     [],
   );
-
+  const hourFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }),
+    [],
+  );
   const numberFormatter = useMemo(() => new Intl.NumberFormat(), []);
 
   const onlineRatio =
-    stats.total_users > 0 ? Math.min((stats.online_users / stats.total_users) * 100, 100) : 0;
+    stats.total_users > 0
+      ? Math.min((stats.online_users / stats.total_users) * 100, 100)
+      : 0;
 
   const authTrendLabels = useMemo(
-    () => (stats.auth_trend ?? []).map((point) => {
-      const normalized = `${point.date}T00:00:00`;
-      const parsed = new Date(normalized);
-      return Number.isNaN(parsed.getTime()) ? point.date : dateFormatter.format(parsed);
-    }),
+    () =>
+      (stats.auth_trend ?? []).map((point) => {
+        const normalized = `${point.date}T00:00:00`;
+        const parsed = new Date(normalized);
+        return Number.isNaN(parsed.getTime()) ? point.date : dateFormatter.format(parsed);
+      }),
     [stats.auth_trend, dateFormatter],
   );
 
-  const authTrendSeries = useMemo(() => (stats.auth_trend ?? []).map((point) => point.count), [stats.auth_trend]);
+  const authTrendSeries = useMemo(
+    () => (stats.auth_trend ?? []).map((point) => point.count),
+    [stats.auth_trend],
+  );
 
-  const profileSlices = useMemo(() => (
-    stats.profile_distribution ?? []
-  ).map((item) => ({
-    value: item.value,
-    name: item.profile_name?.trim() || translate('dashboard.profile_unassigned'),
-  })), [stats.profile_distribution, translate]);
+  const profileSlices = useMemo(
+    () =>
+      (stats.profile_distribution ?? []).map((item) => ({
+        value: item.value,
+        name: item.profile_name?.trim() || translate('dashboard.profile_unassigned'),
+      })),
+    [stats.profile_distribution, translate],
+  );
 
   const trafficData = useMemo(() => {
     const formatHourLabel = (value: string) => {
@@ -146,7 +161,7 @@ const Dashboard = () => {
     {
       title: translate('dashboard.total_users'),
       value: numberFormatter.format(stats.total_users),
-      icon: <PeopleAltOutlinedIcon fontSize="large" />,
+      icon: <PeopleAltOutlinedIcon />,
       accent: theme.palette.primary.main,
       highlights: [
         { label: translate('dashboard.disabled'), value: stats.disabled_users },
@@ -156,24 +171,28 @@ const Dashboard = () => {
     {
       title: translate('dashboard.online_users'),
       value: numberFormatter.format(stats.online_users),
-      icon: <OnlinePredictionOutlinedIcon fontSize="large" />,
-      accent: '#34d399',
-      highlights: [{ label: translate('dashboard.total_profiles'), value: stats.total_profiles }],
+      icon: <OnlinePredictionOutlinedIcon />,
+      accent: theme.palette.success.main,
+      highlights: [
+        { label: translate('dashboard.total_profiles'), value: stats.total_profiles },
+      ],
     },
     {
       title: translate('dashboard.today_auth'),
       value: numberFormatter.format(stats.today_auth_count),
-      icon: <VerifiedUserOutlinedIcon fontSize="large" />,
+      icon: <VerifiedUserOutlinedIcon />,
       accent: theme.palette.secondary.main,
-      highlights: [{ label: translate('dashboard.acct_records'), value: stats.today_acct_count }],
+      highlights: [
+        { label: translate('dashboard.acct_records'), value: stats.today_acct_count },
+      ],
     },
     {
       title: translate('dashboard.today_traffic'),
       value: `↑ ${stats.today_input_gb.toFixed(2)} GB`,
       secondaryValue: `↓ ${stats.today_output_gb.toFixed(2)} GB`,
-      icon: <SwapVertOutlinedIcon fontSize="large" />,
-      accent: '#f97316',
-      highlights: [{ label: translate('dashboard.unit_gb'), value: 'GB' }],
+      icon: <SwapVertOutlinedIcon />,
+      accent: theme.palette.warning.main,
+      highlights: [],
     },
   ];
 
@@ -187,130 +206,126 @@ const Dashboard = () => {
     { label: translate('dashboard.ipv6_users_delegated_prefix'), value: ipv6.users_with_delegated_prefix, accent: '#ec4899' },
   ];
 
+  const chartText = alpha(theme.palette.text.primary, 0.72);
+  const chartMuted = alpha(theme.palette.text.secondary, 0.72);
+  const chartGrid = alpha(theme.palette.text.secondary, isDark ? 0.16 : 0.12);
+
   const authTrendOption = useMemo(
     () => ({
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'axis' },
-      textStyle: { color: alpha(theme.palette.text.primary, 0.7) },
-      grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+      textStyle: { fontFamily: theme.typography.fontFamily, fontSize: 12 },
+      tooltip: {
+        trigger: 'axis',
+        textStyle: { fontSize: 12 },
+      },
+      grid: { left: 8, right: 12, top: 18, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
         data: authTrendLabels,
         boundaryGap: false,
-        axisLine: {
-          lineStyle: { color: alpha(theme.palette.text.secondary, 0.25) },
-        },
-        axisLabel: {
-          color: alpha(theme.palette.text.primary, 0.6),
-        },
+        axisLine: { lineStyle: { color: chartGrid } },
+        axisTick: { show: false },
+        axisLabel: { color: chartMuted, fontSize: 11 },
       },
       yAxis: {
         type: 'value',
-        splitLine: {
-          lineStyle: { color: alpha(theme.palette.text.secondary, 0.15) },
-        },
-        axisLabel: {
-          color: alpha(theme.palette.text.secondary, 0.65),
-        },
+        splitLine: { lineStyle: { color: chartGrid } },
+        axisLabel: { color: chartMuted, fontSize: 11 },
       },
       series: [
         {
-          name: translate('dashboard.auth_trend').replace(/（.*?）/, '').replace(/ \(.*?\)/, ''),
+          name: translate('dashboard.today_auth'),
           type: 'line',
           smooth: true,
           symbol: 'circle',
-          symbolSize: 10,
+          symbolSize: 6,
           data: authTrendSeries,
-          lineStyle: { width: 4 },
+          lineStyle: { width: 2.5 },
           itemStyle: { color: theme.palette.primary.main },
-          areaStyle: {
-            color: alpha(theme.palette.primary.main, 0.18),
-          },
+          areaStyle: { color: alpha(theme.palette.primary.main, 0.12) },
         },
       ],
     }),
-    [theme, authTrendLabels, authTrendSeries, translate],
+    [theme, authTrendLabels, authTrendSeries, translate, chartGrid, chartMuted],
   );
 
   const onlineDistributionOption = useMemo(
     () => ({
       backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'item',
-      },
+      textStyle: { fontFamily: theme.typography.fontFamily, fontSize: 12 },
+      tooltip: { trigger: 'item', textStyle: { fontSize: 12 } },
       legend: {
         orient: 'vertical',
-        left: 0,
-        textStyle: { color: alpha(theme.palette.text.primary, 0.75) },
+        right: 0,
+        top: 'center',
+        itemWidth: 10,
+        itemHeight: 10,
+        textStyle: { color: chartText, fontSize: 12 },
       },
       series: [
         {
           name: translate('dashboard.online_users'),
           type: 'pie',
-          radius: ['35%', '70%'],
+          radius: ['48%', '72%'],
+          center: ['38%', '50%'],
           avoidLabelOverlap: false,
           itemStyle: {
-            borderRadius: 8,
-            borderColor: '#fff',
+            borderRadius: '12px',
+            borderColor: theme.palette.background.paper,
             borderWidth: 2,
           },
           label: {
-            formatter: '{b}\n{d}%',
-            color: theme.palette.text.primary,
+            formatter: '{d}%',
+            color: chartText,
+            fontSize: 11,
           },
-          labelLine: {
-            smooth: true,
-            length: 20,
-          },
+          labelLine: { length: 10, length2: 8 },
           data: profileSlices,
           color: [
             theme.palette.primary.main,
             theme.palette.secondary.main,
-            '#34d399',
-            '#facc15',
+            theme.palette.success.main,
+            theme.palette.warning.main,
           ],
         },
       ],
     }),
-    [theme, profileSlices, translate],
+    [theme, profileSlices, translate, chartText],
   );
 
   const trafficOption = useMemo(
     () => ({
       backgroundColor: 'transparent',
-      tooltip: { trigger: 'axis' },
+      textStyle: { fontFamily: theme.typography.fontFamily, fontSize: 12 },
+      tooltip: { trigger: 'axis', textStyle: { fontSize: 12 } },
       legend: {
         data: [translate('dashboard.upload'), translate('dashboard.download')],
         top: 0,
-        textStyle: { color: alpha(theme.palette.text.primary, 0.7) },
+        itemWidth: 12,
+        itemHeight: 8,
+        textStyle: { color: chartText, fontSize: 12 },
       },
-      grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+      grid: { left: 8, right: 12, top: 34, bottom: 8, containLabel: true },
       xAxis: {
         type: 'category',
         data: trafficData.labels,
-        axisLine: {
-          lineStyle: { color: alpha(theme.palette.text.secondary, 0.2) },
-        },
-        axisLabel: {
-          color: alpha(theme.palette.text.primary, 0.6),
-        },
+        axisLine: { lineStyle: { color: chartGrid } },
+        axisTick: { show: false },
+        axisLabel: { color: chartMuted, fontSize: 11 },
       },
       yAxis: {
         type: 'value',
         name: 'GB',
-        nameTextStyle: {
-          color: alpha(theme.palette.text.secondary, 0.7),
-        },
-        splitLine: {
-          lineStyle: { color: alpha(theme.palette.text.secondary, 0.1) },
-        },
+        nameTextStyle: { color: chartMuted, fontSize: 11 },
+        splitLine: { lineStyle: { color: chartGrid } },
+        axisLabel: { color: chartMuted, fontSize: 11 },
       },
       series: [
         {
           name: translate('dashboard.upload'),
           type: 'bar',
           stack: 'traffic',
-          emphasis: { focus: 'series' },
+          barMaxWidth: 18,
           data: trafficData.upload,
           color: alpha(theme.palette.secondary.main, 0.7),
         },
@@ -318,95 +333,99 @@ const Dashboard = () => {
           name: translate('dashboard.download'),
           type: 'bar',
           stack: 'traffic',
-          emphasis: { focus: 'series' },
+          barMaxWidth: 18,
           data: trafficData.download,
           color: theme.palette.primary.main,
         },
       ],
     }),
-    [theme, trafficData, translate],
+    [theme, trafficData, translate, chartGrid, chartMuted, chartText],
   );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       {isFetching && (
-        <LinearProgress
-          sx={{
-            position: 'sticky',
-            top: 0,
-            left: 0,
-            right: 0,
-            borderRadius: 2,
-          }}
-        />
+        <LinearProgress sx={{ position: 'sticky', top: 0, zIndex: 2, borderRadius: 2 }} />
       )}
+
       <Card
         sx={{
-          borderRadius: 4,
+          borderRadius: 2,
           overflow: 'hidden',
-          background: isDark 
-            ? 'linear-gradient(135deg, #1e293b, #334155)' 
-            : 'linear-gradient(135deg, #eef2ff, #fdf2f8)',
-          border: `1px solid ${isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(255, 255, 255, 0.6)'}`,
+          background: isDark
+            ? 'linear-gradient(135deg, rgba(37,99,235,0.2), rgba(17,28,47,0.6))'
+            : 'linear-gradient(135deg, #ffffff 0%, #f3f7ff 60%, #eef8ff 100%)',
         }}
       >
-        <CardContent>
+        <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
           <Stack
             direction={{ xs: 'column', md: 'row' }}
-            spacing={3}
-            alignItems="center"
+            spacing={2.5}
+            alignItems={{ md: 'center' }}
             justifyContent="space-between"
           >
-            <Box>
-              <Chip label={translate('dashboard.title')} color="primary" sx={{ mb: 2, fontWeight: 600 }} />
-              <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 520 }}>
+            <Box sx={{ maxWidth: 680 }}>
+              <Typography
+                component="h1"
+                sx={{
+                  fontSize: { xs: 20, md: 22 },
+                  fontWeight: 700,
+                  letterSpacing: '-0.02em',
+                  color: 'text.primary',
+                }}
+              >
+                {translate('dashboard.title')}
+              </Typography>
+              <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
                 {translate('dashboard.subtitle')}
               </Typography>
 
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={4} sx={{ mt: 3 }}>
+              <Stack direction="row" spacing={4} sx={{ mt: 2 }}>
                 <Box>
-                  <Typography variant="subtitle2" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {translate('dashboard.today_auth')}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                  <Typography
+                    sx={{ fontSize: 20, fontWeight: 700, color: 'text.primary', lineHeight: 1.25 }}
+                  >
                     {numberFormatter.format(stats.today_auth_count)}
                   </Typography>
                 </Box>
                 <Box>
-                  <Typography variant="subtitle2" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {translate('dashboard.today_acct')}
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                  <Typography
+                    sx={{ fontSize: 20, fontWeight: 700, color: 'text.primary', lineHeight: 1.25 }}
+                  >
                     {numberFormatter.format(stats.today_acct_count)}
                   </Typography>
                 </Box>
               </Stack>
             </Box>
 
-            <Box sx={{ minWidth: 260 }}>
-              <Typography variant="subtitle2" color="text.secondary">
+            <Box sx={{ width: { xs: '100%', md: 280 }, flexShrink: 0 }}>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {translate('dashboard.online_ratio')}
               </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 700, my: 1 }}>
+              <Typography sx={{ fontSize: 24, fontWeight: 700, lineHeight: 1.2, my: 0.5 }}>
                 {onlineRatio.toFixed(1)}%
               </Typography>
               <LinearProgress
                 variant="determinate"
                 value={onlineRatio}
                 sx={{
-                  height: 10,
+                  height: 6,
                   borderRadius: 999,
-                  backgroundColor: alpha(theme.palette.primary.main, 0.15),
-                  '& .MuiLinearProgress-bar': {
-                    borderRadius: 999,
-                  },
+                  backgroundColor: alpha(theme.palette.primary.main, 0.12),
+                  '& .MuiLinearProgress-bar': { borderRadius: 999 },
                 }}
               />
-              <Stack direction="row" justifyContent="space-between" sx={{ mt: 2 }}>
-                <Typography variant="body2" color="text.secondary">
+              <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
+                <Typography variant="caption" color="text.secondary">
                   {translate('dashboard.online_count')} {stats.online_users}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="caption" color="text.secondary">
                   {translate('dashboard.total_count')} {stats.total_users}
                 </Typography>
               </Stack>
@@ -415,66 +434,82 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         {statCards.map((card) => (
-          <Grid item xs={12} sm={6} lg={3} key={card.title}>
-            <Card
-              sx={{
-                height: '100%',
-                borderRadius: 4,
-              }}
-            >
-              <CardContent>
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={card.title}>
+            <Card sx={{ height: '100%' }}>
+              <CardContent sx={{ p: 2 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                   <Box>
-                    <Typography variant="subtitle2" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                       {card.title}
                     </Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, my: 1 }}>
+                    <Typography
+                      sx={{
+                        fontSize: 22,
+                        fontWeight: 700,
+                        lineHeight: 1.25,
+                        mt: 0.5,
+                        color: 'text.primary',
+                      }}
+                    >
                       {card.value}
                     </Typography>
                     {card.secondaryValue && (
-                      <Typography variant="h6" sx={{ color: alpha(theme.palette.text.primary, 0.65) }}>
+                      <Typography
+                        variant="body2"
+                        sx={{ color: 'text.secondary', fontWeight: 500, lineHeight: 1.4 }}
+                      >
                         {card.secondaryValue}
                       </Typography>
                     )}
                   </Box>
                   <Box
                     sx={{
-                      width: 56,
-                      height: 56,
-                      borderRadius: 3,
+                      width: 36,
+                      height: 36,
+                      borderRadius: 2,
                       display: 'grid',
                       placeItems: 'center',
-                      backgroundColor: alpha(card.accent, 0.15),
+                      backgroundColor: alpha(card.accent, 0.12),
                       color: card.accent,
+                      flexShrink: 0,
+                      '& svg': { fontSize: 20 },
                     }}
                   >
                     {card.icon}
                   </Box>
                 </Stack>
-                <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap' }}>
-                  {card.highlights.map((item) => (
-                    <Chip key={item.label} label={`${item.label}: ${item.value}`} size="small" />
-                  ))}
-                </Stack>
+                {card.highlights.length > 0 && (
+                  <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                    {card.highlights.map((item) => (
+                      <Chip
+                        key={item.label}
+                        label={`${item.label}: ${item.value}`}
+                        size="small"
+                        variant="outlined"
+                        sx={{ borderColor: 'divider', color: 'text.secondary' }}
+                      />
+                    ))}
+                  </Stack>
+                )}
               </CardContent>
             </Card>
           </Grid>
         ))}
       </Grid>
 
-      <Card sx={{ borderRadius: 4 }}>
-        <CardContent>
+      <Card>
+        <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             justifyContent="space-between"
             alignItems={{ xs: 'flex-start', sm: 'center' }}
-            spacing={2}
+            spacing={1}
             sx={{ mb: 2 }}
           >
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 650 }}>
                 {translate('dashboard.ipv6_coverage')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -483,18 +518,37 @@ const Dashboard = () => {
             </Box>
             <Chip
               label={`${translate('dashboard.ipv6_adoption')}: ${ipv6.adoption_rate.toFixed(1)}%`}
-              color="primary"
-              sx={{ fontWeight: 600 }}
+              size="small"
+              sx={{
+                backgroundColor: alpha(theme.palette.primary.main, 0.1),
+                color: 'primary.main',
+              }}
             />
           </Stack>
-          <Grid container spacing={2}>
+          <Grid container spacing={1.5}>
             {ipv6Cards.map((item) => (
-              <Grid item xs={6} md={3} key={item.label}>
-                <Box sx={{ p: 2, borderRadius: 3, backgroundColor: alpha(item.accent, 0.1) }}>
-                  <Typography variant="subtitle2" color="text.secondary">
+              <Grid size={{ xs: 6, md: 4, lg: 2 }} key={item.label}>
+                <Box
+                  sx={{
+                    p: 1.5,
+                    borderRadius: 2,
+                    height: '100%',
+                    backgroundColor: alpha(item.accent, isDark ? 0.12 : 0.06),
+                    border: `1px solid ${alpha(item.accent, isDark ? 0.22 : 0.12)}`,
+                  }}
+                >
+                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
                     {item.label}
                   </Typography>
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: item.accent }}>
+                  <Typography
+                    sx={{
+                      fontSize: 20,
+                      fontWeight: 700,
+                      lineHeight: 1.3,
+                      mt: 0.5,
+                      color: item.accent,
+                    }}
+                  >
                     {numberFormatter.format(item.value)}
                   </Typography>
                 </Box>
@@ -504,44 +558,42 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Card sx={{ borderRadius: 4, height: '100%' }}>
-            <CardContent sx={{ height: '100%' }}>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 650, mb: 1.5 }}>
                 {translate('dashboard.auth_trend')}
               </Typography>
-              <ReactECharts option={authTrendOption} style={{ height: 320 }} />
+              <ReactECharts option={authTrendOption} style={{ height: 280 }} />
             </CardContent>
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={6}>
-          <Card sx={{ borderRadius: 4, height: '100%' }}>
-            <CardContent sx={{ height: '100%' }}>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 650, mb: 1.5 }}>
                 {translate('dashboard.online_distribution')}
               </Typography>
-              <ReactECharts option={onlineDistributionOption} style={{ height: 320 }} />
+              <ReactECharts option={onlineDistributionOption} style={{ height: 280 }} />
             </CardContent>
           </Card>
         </Grid>
 
-        <Grid item xs={12}>
-          <Card sx={{ borderRadius: 4 }}>
-            <CardContent>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+        <Grid size={{ xs: 12 }}>
+          <Card>
+            <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 650, mb: 1.5 }}>
                 {translate('dashboard.traffic_stats')}
               </Typography>
-              <ReactECharts option={trafficOption} style={{ height: 360 }} />
+              <ReactECharts option={trafficOption} style={{ height: 300 }} />
             </CardContent>
           </Card>
         </Grid>
       </Grid>
-
     </Box>
   );
 };
-
 
 export default Dashboard;

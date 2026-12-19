@@ -1,10 +1,11 @@
 import { TranslationMessages } from 'react-admin';
 import chineseMessages from 'ra-language-chinese';
+import { mergeMessages } from './merge';
 
 const customChineseMessages: TranslationMessages = {
   ...chineseMessages,
   app: {
-    title: 'TOUGHRADIUS v9',
+    title: 'ToughRADIUS v9',
     subtitle: '企业级 RADIUS 服务器管理平台',
     loading: '正在加载...',
   },
@@ -22,12 +23,12 @@ const customChineseMessages: TranslationMessages = {
     radius_users: '用户管理',
     online_sessions: '在线会话',
     accounting: '计费日志',
-    radius_profiles: '策略管理',
+    radius_profiles: '计费策略',
     network: '网络管理',
-    nas_devices: 'NAS设备',
+    nas_devices: 'NAS 设备',
     network_nodes: '网络节点',
     system: '系统管理',
-    operators: '操作员管理',
+    operators: '操作员',
     certificates: '证书管理',
     system_config: '系统配置',
     account_settings: '账户设置',
@@ -853,5 +854,188 @@ const customChineseMessages: TranslationMessages = {
     no_filters: '无筛选条件',
   },
 };
+
+
+// Additional keys added while standardizing the admin UI. Kept in the locale
+// file so every user-facing string has a Chinese/English pair.
+mergeMessages(customChineseMessages, {
+  common: {
+    no_data: '暂无数据',
+    unknown: '未知',
+    unknown_user: '未知用户',
+    unknown_device: '未知设备',
+    unknown_node: '未知节点',
+    unknown_profile: '未知策略',
+    unassigned: '未分配',
+    unassigned_ip: '未分配 IP',
+    not_configured: '未配置',
+    not_recorded: '未记录',
+    unlimited: '无限制',
+    online: '在线',
+    offline: '离线',
+    ended: '已结束',
+    online_now: '在线中',
+    session_in_progress: '会话进行中',
+    never_expires: '永不过期',
+    expired_days: '已过期 %{days} 天',
+    expires_in_days: '%{days} 天后过期',
+    copy_success: '%{label} 已复制到剪贴板',
+    refreshed: '数据已刷新',
+    clear: '清除',
+    clear_filters: '清除筛选',
+    unknown_error: '未知错误',
+    packets: '%{count} 包',
+    copy_ip: '复制 IP 地址',
+    copy_session_id: '复制会话 ID',
+    copy_username: '复制用户名',
+    copy_node_name: '复制节点名称',
+    copy_profile_name: '复制策略名称',
+    print_details: '打印详情',
+    refresh_data: '刷新数据',
+    field_ip: 'IP 地址',
+    field_session_id: '会话 ID',
+    field_username: '用户名',
+    field_node_name: '节点名称',
+    field_profile_name: '策略名称',
+  },
+  app: {
+    copyright: '© %{year} ToughRADIUS',
+  },
+  auth: {
+    missing_token: '登录响应中缺少 token',
+    session_expired: '登录已过期，请重新登录',
+  },
+  resources: {
+    'radius/users': {
+      empty: {
+        title: '暂无用户',
+        description: '点击“新建”按钮添加第一个 RADIUS 用户',
+        no_remark: '无备注信息',
+      },
+      list: { total: '共 %{total} 个用户' },
+      filter: { title: '筛选条件' },
+      sections: {
+        basic_desc: '用户的身份认证信息',
+        timing: '时间信息',
+        timing_desc: '用户创建和更新时间',
+      },
+      helpers: {
+        ipv6_prefix_pool: 'Framed-IPv6-Pool 池名（SLAAC 无状态地址自动配置）',
+        delegated_ipv6_prefix: '静态 Delegated-IPv6-Prefix，如 2001:db8:1234::/48',
+        delegated_ipv6_prefix_pool: 'DHCPv6-PD 前缀委派池名（RFC 6911 §2.4，与 IPv6 前缀池区分）',
+        radius_class_inherit: 'RFC 2865 Class，原样写入 Access-Accept。ocserv 群组请填 OU=group1;group2；留空则继承计费策略',
+      },
+    },
+    'radius/profiles': {
+      empty: {
+        title: '暂无策略',
+        description: '点击“新建”按钮添加第一个计费策略',
+        no_remark: '无备注信息',
+      },
+      list: { total: '共 %{total} 个策略' },
+      filter: { title: '筛选条件' },
+    },
+    'radius/online': {
+      empty: {
+        title: '暂无在线会话',
+        description: '暂无符合条件的在线会话',
+      },
+      list: { total: '共 %{total} 个在线会话' },
+      filter: {
+        title: '筛选条件',
+        start_time_from: '开始时间从',
+        start_time_to: '开始时间至',
+      },
+    },
+    'radius/accounting': {
+      empty: {
+        title: '暂无计费记录',
+        description: '暂无符合条件的计费记录',
+      },
+      list: { total: '共 %{total} 条记录' },
+      filter: {
+        title: '筛选条件',
+        start_time_from: '开始时间从',
+        start_time_to: '开始时间至',
+      },
+    },
+    'network/nas': {
+      empty: {
+        title: '暂无 NAS 设备',
+        description: '点击“新建”按钮添加第一个 NAS 设备',
+      },
+      list: { total: '共 %{total} 台 NAS 设备' },
+      filter: { title: '筛选条件' },
+      sections: { timestamps: { description: '创建和更新时间' } },
+    },
+    'network/nodes': {
+      empty: {
+        title: '暂无节点',
+        description: '点击“新建”按钮添加第一个网络节点',
+        no_remark: '无备注信息',
+      },
+      list: { total: '共 %{total} 个节点' },
+      filter: { title: '筛选条件' },
+      sections: {
+        timing: '时间信息',
+        timing_desc: '创建和更新时间',
+      },
+    },
+    'system/operators': {
+      empty: {
+        title: '暂无操作员',
+        description: '点击“新建”按钮添加第一个操作员',
+        no_remark: '无备注信息',
+      },
+      list: { total: '共 %{total} 个操作员' },
+      filter: { title: '筛选条件' },
+      sections: {
+        other: { description: '创建和更新时间' },
+      },
+    },
+    'system/settings': {
+      name: '系统配置项 |||| 系统配置项',
+      fields: {
+        id: 'ID',
+        type: '类型',
+        name: '配置名称',
+        value: '配置值',
+        sort: '排序',
+        remark: '备注',
+        created_at: '创建时间',
+        updated_at: '更新时间',
+      },
+      types: {
+        system: '系统配置',
+        radius: 'RADIUS 配置',
+        security: '安全配置',
+        network: '网络配置',
+        email: '邮件配置',
+        other: '其他配置',
+      },
+    },
+  },
+  pages: {
+    account_settings: {
+      auth_expired: '登录已过期，请重新登录',
+      profile_updated: '个人信息已更新',
+      profile_update_failed: '更新个人信息失败：%{message}',
+      password_change_failed: '密码修改失败：%{message}',
+      realname_required: '真实姓名不能为空',
+    },
+    system_config: {
+      save_failed: '配置保存失败：%{message}',
+      reset_done: '已重置为默认值',
+      no_items: '暂无可保存的配置项',
+      default_group_description: '%{group} 相关配置',
+      reset_items_warning: '此操作将清除您对以下配置项的自定义设置：',
+      debug_info: '调试信息：',
+      debug_schema_count: '配置定义数量：%{count}',
+      debug_config_count: '配置值数量：%{count}',
+      debug_api_url: 'API 地址：%{url}',
+      debug_open_console: '请打开浏览器控制台查看详细日志。',
+    },
+  },
+});
 
 export default customChineseMessages;

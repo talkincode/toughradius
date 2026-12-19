@@ -188,9 +188,9 @@ const DetailItem = ({ label, value, highlight = false }: DetailItemProps) => (
       sx={{
         color: 'text.secondary',
         fontWeight: 500,
-        fontSize: '0.85rem',
+        fontSize: '0.6875rem',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.04em',
       }}
     >
       {label}
@@ -201,7 +201,7 @@ const DetailItem = ({ label, value, highlight = false }: DetailItemProps) => (
         fontWeight: highlight ? 600 : 500,
         color: highlight ? 'primary.main' : 'text.primary',
         wordBreak: 'break-word',
-        fontSize: '1rem',
+        fontSize: '0.875rem',
         lineHeight: 1.5,
       }}
     >
@@ -228,7 +228,7 @@ const DetailSectionCard = ({
   <Card
     elevation={0}
     sx={{
-      borderRadius: 3,
+      borderRadius: '12px',
       border: theme => `1px solid ${theme.palette.divider}`,
       overflow: 'hidden',
       transition: 'all 0.2s ease',
@@ -242,8 +242,8 @@ const DetailSectionCard = ({
   >
     <Box
       sx={{
-        px: 2.5,
-        py: 2,
+        px: 2,
+        py: 1.5,
         backgroundColor: theme =>
           alpha(
             theme.palette[color].main,
@@ -259,8 +259,8 @@ const DetailSectionCard = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             borderRadius: 2,
             backgroundColor: theme =>
               alpha(theme.palette[color].main, theme.palette.mode === 'dark' ? 0.3 : 0.15),
@@ -275,7 +275,7 @@ const DetailSectionCard = ({
             sx={{
               fontWeight: 600,
               color: `${color}.main`,
-              fontSize: '1.1rem',
+              fontSize: '0.9375rem',
             }}
           >
             {title}
@@ -285,7 +285,7 @@ const DetailSectionCard = ({
               variant="body2"
               sx={{
                 color: 'text.secondary',
-                fontSize: '0.9rem',
+                fontSize: '0.78rem',
                 mt: 0.25,
               }}
             >
@@ -295,7 +295,7 @@ const DetailSectionCard = ({
         </Box>
       </Box>
     </Box>
-    <CardContent sx={{ p: 2.5 }}>{children}</CardContent>
+    <CardContent sx={{ p: 2 }}>{children}</CardContent>
   </Card>
 );
 
@@ -316,7 +316,7 @@ const TrafficStat = ({ label, value, icon, color = 'primary', subValue }: Traffi
       alignItems: 'center',
       justifyContent: 'center',
       p: 2.5,
-      borderRadius: 3,
+      borderRadius: '12px',
       backgroundColor: theme =>
         alpha(theme.palette[color].main, theme.palette.mode === 'dark' ? 0.15 : 0.08),
       border: theme => `1px solid ${alpha(theme.palette[color].main, 0.2)}`,
@@ -360,7 +360,7 @@ const TrafficStat = ({ label, value, icon, color = 'primary', subValue }: Traffi
       sx={{
         fontWeight: 700,
         color: `${color}.main`,
-        fontSize: '1.4rem',
+        fontSize: '1.05rem',
       }}
     >
       {value}
@@ -385,26 +385,27 @@ interface EmptyStateProps {
   message?: string;
 }
 
-const EmptyValue = ({ message = '暂无数据' }: EmptyStateProps) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 0.5,
-      color: 'text.disabled',
-      fontStyle: 'italic',
-      fontSize: '0.85rem',
-    }}
-  >
-    <Typography variant="body2" sx={{ opacity: 0.6 }}>
-      {message}
-    </Typography>
-  </Box>
-);
+const EmptyValue = ({ message }: EmptyStateProps) => {
+  const translate = useTranslate();
+  return (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        color: 'text.disabled',
+        fontSize: '0.8125rem',
+      }}
+    >
+      <Typography variant="body2" sx={{ opacity: 0.72, fontSize: 'inherit' }}>
+        {message ?? translate('common.no_data')}
+      </Typography>
+    </Box>
+  );
+};
 
 // 获取终止原因的颜色和图标
-const getTerminateCauseInfo = (cause?: string) => {
-  if (!cause) return { color: 'default' as const, icon: null, label: '未知' };
+const getTerminateCauseInfo = (cause: string | undefined, translate: ReturnType<typeof useTranslate>) => {
+  if (!cause) return { color: 'default' as const, icon: null, label: translate('common.unknown') };
   
   const normalCauses = ['User-Request', 'Session-Timeout', 'Idle-Timeout'];
   const errorCauses = ['Admin-Reset', 'Lost-Carrier', 'Port-Error', 'NAS-Error'];
@@ -427,25 +428,25 @@ const AccountingHeaderCard = () => {
 
   const handleCopy = useCallback((text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    notify(`${label} 已复制到剪贴板`, { type: 'info' });
+    notify(translate('common.copy_success', { label }), { type: 'info' });
   }, [notify]);
 
   const handleRefresh = useCallback(() => {
     refresh();
-    notify('数据已刷新', { type: 'info' });
+    notify(translate('common.refreshed'), { type: 'info' });
   }, [refresh, notify]);
 
   if (!record) return null;
 
   const isOnline = !record.acct_stop_time;
   const totalTraffic = sumNumberish(record.acct_input_total, record.acct_output_total);
-  const terminateInfo = getTerminateCauseInfo(record.acct_terminate_cause);
+  const terminateInfo = getTerminateCauseInfo(record.acct_terminate_cause, translate);
 
   return (
     <Card
       elevation={0}
       sx={{
-        borderRadius: 4,
+        borderRadius: '12px',
         background: theme =>
           theme.palette.mode === 'dark'
             ? isOnline
@@ -473,16 +474,16 @@ const AccountingHeaderCard = () => {
         }}
       />
 
-      <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
+      <CardContent sx={{ p: 2.5, position: 'relative', zIndex: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
           {/* 左侧：用户信息 */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Avatar
               sx={{
-                width: 64,
-                height: 64,
+                width: 52,
+                height: 52,
                 bgcolor: isOnline ? 'success.main' : 'grey.500',
-                fontSize: '1.5rem',
+                fontSize: '1.125rem',
                 fontWeight: 700,
                 boxShadow: theme => `0 4px 14px ${alpha(isOnline ? theme.palette.success.main : theme.palette.grey[500], 0.4)}`,
               }}
@@ -492,12 +493,12 @@ const AccountingHeaderCard = () => {
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                 <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  {record.username || <EmptyValue message="未知用户" />}
+                  {record.username || <EmptyValue message={translate('common.unknown_user')} />}
                 </Typography>
                 {isOnline ? (
                   <Chip
                     icon={<OnlineIcon sx={{ fontSize: '1rem !important' }} />}
-                    label="在线"
+                    label={translate('common.online')}
                     size="small"
                     color="success"
                     sx={{ fontWeight: 600, height: 24 }}
@@ -505,7 +506,7 @@ const AccountingHeaderCard = () => {
                 ) : (
                   <Chip
                     icon={<OfflineIcon sx={{ fontSize: '1rem !important' }} />}
-                    label="已结束"
+                    label={translate('common.ended')}
                     size="small"
                     color="default"
                     variant="outlined"
@@ -515,13 +516,13 @@ const AccountingHeaderCard = () => {
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Typography variant="body2" color="text.secondary">
-                  {record.framed_ipaddr || '未分配 IP'}
+                  {record.framed_ipaddr || translate('common.unassigned_ip')}
                 </Typography>
                 {record.framed_ipaddr && (
-                  <Tooltip title="复制 IP 地址">
+                  <Tooltip title={translate('common.copy_ip')}>
                     <IconButton
                       size="small"
-                      onClick={() => handleCopy(record.framed_ipaddr!, 'IP 地址')}
+                      onClick={() => handleCopy(record.framed_ipaddr!, translate('common.field_ip'))}
                       sx={{ p: 0.5 }}
                     >
                       <CopyIcon sx={{ fontSize: '0.9rem' }} />
@@ -532,12 +533,12 @@ const AccountingHeaderCard = () => {
               {record.acct_session_id && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
                   <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
-                    会话: {record.acct_session_id}
+                    {translate('common.field_session_id')}: {record.acct_session_id}
                   </Typography>
-                  <Tooltip title="复制会话 ID">
+                  <Tooltip title={translate('common.copy_session_id')}>
                     <IconButton
                       size="small"
-                      onClick={() => handleCopy(record.acct_session_id!, '会话 ID')}
+                      onClick={() => handleCopy(record.acct_session_id!, translate('common.field_session_id'))}
                       sx={{ p: 0.5 }}
                     >
                       <CopyIcon sx={{ fontSize: '0.75rem' }} />
@@ -550,7 +551,7 @@ const AccountingHeaderCard = () => {
 
           {/* 右侧：操作按钮 */}
           <Box className="no-print" sx={{ display: 'flex', gap: 1 }}>
-            <Tooltip title="打印详情">
+            <Tooltip title={translate('common.print_details')}>
               <IconButton
                 onClick={() => window.print()}
                 sx={{
@@ -563,7 +564,7 @@ const AccountingHeaderCard = () => {
                 <PrintIcon />
               </IconButton>
             </Tooltip>
-            <Tooltip title="刷新数据">
+            <Tooltip title={translate('common.refresh_data')}>
               <IconButton
                 onClick={handleRefresh}
                 sx={{
@@ -632,7 +633,7 @@ const AccountingHeaderCard = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
               <UploadIcon sx={{ fontSize: '1.1rem', color: 'info.main' }} />
               <Typography variant="caption" color="text.secondary">
-                上传流量
+                {translate('resources.radius/accounting.fields.acct_input_total')}
               </Typography>
             </Box>
             <Typography variant="h6" sx={{ fontWeight: 700, color: 'info.main' }}>
@@ -651,7 +652,7 @@ const AccountingHeaderCard = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
               <DownloadIcon sx={{ fontSize: '1.1rem', color: 'warning.main' }} />
               <Typography variant="caption" color="text.secondary">
-                下载流量
+                {translate('resources.radius/accounting.fields.acct_output_total')}
               </Typography>
             </Box>
             <Typography variant="h6" sx={{ fontWeight: 700, color: 'warning.main' }}>
@@ -670,7 +671,7 @@ const AccountingHeaderCard = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
               <SpeedIcon sx={{ fontSize: '1.1rem', color: 'success.main' }} />
               <Typography variant="caption" color="text.secondary">
-                总流量
+                {translate('resources.radius/accounting.fields.total_traffic')}
               </Typography>
             </Box>
             <Typography variant="h6" sx={{ fontWeight: 700, color: 'success.main' }}>
@@ -690,7 +691,7 @@ const AccountingHeaderCard = () => {
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 {terminateInfo.icon || <InfoIcon sx={{ fontSize: '1.1rem', color: `${terminateInfo.color}.main` }} />}
                 <Typography variant="caption" color="text.secondary">
-                  终止原因
+                  {translate('resources.radius/accounting.fields.acct_terminate_cause')}
                 </Typography>
               </Box>
               <Chip
@@ -743,7 +744,7 @@ const AccountingDetails = () => {
     <>
       <style>{printStyles}</style>
       <Box className="printable-content" sx={{ width: '100%', p: { xs: 2, sm: 3, md: 4 } }}>
-      <Stack spacing={3}>
+      <Stack spacing={2}>
         {/* 顶部概览卡片 */}
         <AccountingHeaderCard />
 
@@ -777,7 +778,7 @@ const AccountingDetails = () => {
                     sx={{ fontFamily: 'monospace' }}
                   />
                 ) : (
-                  <EmptyValue message="未分配" />
+                  <EmptyValue message={translate('common.unassigned')} />
                 )
               }
               highlight
@@ -797,21 +798,21 @@ const AccountingDetails = () => {
                     sx={{ fontFamily: 'monospace', fontSize: '0.8rem' }}
                   />
                 ) : (
-                  <EmptyValue message="未获取" />
+                  <EmptyValue message={translate('common.not_configured')} />
                 )
               }
             />
             <DetailItem
               label={translate('resources.radius/accounting.fields.framed_ipv6_address')}
-              value={record.framed_ipv6_address || <EmptyValue message="未配置" />}
+              value={record.framed_ipv6_address || <EmptyValue message={translate('common.not_configured')} />}
             />
             <DetailItem
               label={translate('resources.radius/accounting.fields.framed_ipv6_prefix')}
-              value={record.framed_ipv6_prefix || <EmptyValue message="未配置" />}
+              value={record.framed_ipv6_prefix || <EmptyValue message={translate('common.not_configured')} />}
             />
             <DetailItem
               label={translate('resources.radius/accounting.fields.delegated_ipv6_prefix')}
-              value={record.delegated_ipv6_prefix || <EmptyValue message="未配置" />}
+              value={record.delegated_ipv6_prefix || <EmptyValue message={translate('common.not_configured')} />}
             />
           </Box>
         </DetailSectionCard>
@@ -903,7 +904,7 @@ const AccountingDetails = () => {
                 ) : (
                   <Chip
                     icon={<OnlineIcon sx={{ fontSize: '0.9rem !important' }} />}
-                    label="在线中"
+                    label={translate('common.online_now')}
                     size="small"
                     color="success"
                     sx={{ fontWeight: 600 }}
@@ -929,7 +930,7 @@ const AccountingDetails = () => {
               value={
                 record.session_timeout !== undefined && record.session_timeout !== null
                   ? `${record.session_timeout}s`
-                  : <EmptyValue message="无限制" />
+                  : <EmptyValue message={translate('common.unlimited')} />
               }
             />
             <DetailItem
@@ -961,21 +962,21 @@ const AccountingDetails = () => {
                 value={formatBytes(record.acct_input_total)}
                 icon={<UploadIcon />}
                 color="info"
-                subValue={`${record.acct_input_packets?.toLocaleString() ?? 0} 包`}
+                subValue={translate('common.packets', { count: record.acct_input_packets?.toLocaleString() ?? 0 })}
               />
               <TrafficStat
                 label={translate('resources.radius/accounting.fields.acct_output_total')}
                 value={formatBytes(record.acct_output_total)}
                 icon={<DownloadIcon />}
                 color="warning"
-                subValue={`${record.acct_output_packets?.toLocaleString() ?? 0} 包`}
+                subValue={translate('common.packets', { count: record.acct_output_packets?.toLocaleString() ?? 0 })}
               />
               <TrafficStat
                 label={translate('resources.radius/accounting.fields.total_traffic')}
                 value={formatBytes(totalTraffic)}
                 icon={<SpeedIcon />}
                 color="success"
-                subValue={`${((record.acct_input_packets ?? 0) + (record.acct_output_packets ?? 0)).toLocaleString()} 包`}
+                subValue={translate('common.packets', { count: ((record.acct_input_packets ?? 0) + (record.acct_output_packets ?? 0)).toLocaleString() })}
               />
             </Box>
           </Box>
@@ -1016,7 +1017,7 @@ const AccountingDetails = () => {
               value={
                 record.acct_terminate_cause ? (
                   (() => {
-                    const info = getTerminateCauseInfo(record.acct_terminate_cause);
+                    const info = getTerminateCauseInfo(record.acct_terminate_cause, translate);
                     return (
                       <Chip
                         icon={info.icon || undefined}
@@ -1031,13 +1032,13 @@ const AccountingDetails = () => {
                   isOnline ? (
                     <Chip
                       icon={<OnlineIcon sx={{ fontSize: '0.9rem !important' }} />}
-                      label="会话进行中"
+                      label={translate('common.session_in_progress')}
                       size="small"
                       color="success"
                       variant="outlined"
                     />
                   ) : (
-                    <EmptyValue message="未记录" />
+                    <EmptyValue message={translate('common.not_recorded')} />
                   )
                 )
               }
@@ -1334,7 +1335,7 @@ const SearchHeaderCard = () => {
 
           {/* 操作按钮 */}
           <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-            <Tooltip title={translate('ra.action.clear_filters', { _: '清除筛选' })}>
+            <Tooltip title={translate('common.clear_filters', { _: '清除筛选' })}>
               <IconButton
                 onClick={handleClear}
                 size="small"
@@ -1371,16 +1372,19 @@ const SearchHeaderCard = () => {
 
 // ============ 状态指示器组件 ============
 
-const StatusIndicator = ({ isOnline }: { isOnline: boolean }) => (
-  <Chip
-    icon={isOnline ? <OnlineIcon sx={{ fontSize: '0.85rem !important' }} /> : <OfflineIcon sx={{ fontSize: '0.85rem !important' }} />}
-    label={isOnline ? '在线' : '离线'}
-    size="small"
-    color={isOnline ? 'success' : 'default'}
-    variant={isOnline ? 'filled' : 'outlined'}
-    sx={{ height: 22, fontWeight: 500, fontSize: '0.75rem' }}
-  />
-);
+const StatusIndicator = ({ isOnline }: { isOnline: boolean }) => {
+  const translate = useTranslate();
+  return (
+    <Chip
+      icon={isOnline ? <OnlineIcon sx={{ fontSize: '0.85rem !important' }} /> : <OfflineIcon sx={{ fontSize: '0.85rem !important' }} />}
+      label={isOnline ? translate('common.online') : translate('common.offline')}
+      size="small"
+      color={isOnline ? 'success' : 'default'}
+      variant={isOnline ? 'filled' : 'outlined'}
+      sx={{ height: 22, fontWeight: 500, fontSize: '0.75rem' }}
+    />
+  );
+};
 
 // ============ 增强版 Datagrid 字段组件 ============
 
@@ -1564,7 +1568,7 @@ const AccountingListContent = () => {
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            共 <strong>{total?.toLocaleString() || 0}</strong> 条记录
+            {translate('resources.radius/accounting.list.total', { total: total?.toLocaleString() || 0 })}
           </Typography>
         </Box>
 

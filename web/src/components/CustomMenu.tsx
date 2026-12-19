@@ -31,27 +31,25 @@ export const CustomMenu = ({ dense, onMenuClick, logout }: MenuProps) => {
   const { data: identity } = useGetIdentity();
   const translate = useTranslate();
 
-  // 根据用户权限过滤菜单项
   const filteredMenuItems = menuItems.filter(item => {
-    if (!item.permissions) return true; // 无权限限制的菜单项对所有人可见
-    if (!identity?.level) return false; // 未登录用户不显示需要权限的菜单
-    return item.permissions.includes(identity.level); // 检查用户权限是否在允许列表中
+    if (!item.permissions) return true;
+    if (!identity?.level) return false;
+    return item.permissions.includes(identity.level);
   });
 
   return (
     <Box
       sx={{
         height: '100%',
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
-        // 侧边栏根据主题使用不同背景色
-        backgroundColor: isDark ? '#1e293b' : '#1e40af',
-        color: '#ffffff',
-        pt: 0,
-        transition: 'background-color 0.3s ease',
+        backgroundColor: isDark ? '#0f1a2d' : '#ffffff',
+        color: theme.palette.text.primary,
+        borderRight: `1px solid ${theme.palette.divider}`,
       }}
     >
-      <Box sx={{ flexGrow: 1, overflowY: 'auto', pt: 1, marginTop: 2 }}>
+      <Box sx={{ flexGrow: 1, overflowY: 'auto', py: 1 }}>
         {filteredMenuItems.map((item) => (
           <MenuItemLink
             key={item.to}
@@ -66,18 +64,23 @@ export const CustomMenu = ({ dense, onMenuClick, logout }: MenuProps) => {
 
       <Box
         sx={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-          textAlign: 'center',
+          borderTop: `1px solid ${theme.palette.divider}`,
           px: 2,
-          py: 3,
-          fontSize: 12,
-          color: 'rgba(255, 255, 255, 0.6)',
-          transition: 'all 0.3s ease',
+          py: 1.5,
+          color: theme.palette.text.disabled,
+          fontSize: 11,
+          lineHeight: 1.5,
+          '& button': {
+            mt: 1,
+            color: theme.palette.text.secondary,
+          },
         }}
       >
-        <div style={{ fontWeight: 600, marginBottom: 4 }}>TOUGHRADIUS v9</div>
-        <div>© {currentYear} ALL RIGHTS RESERVED</div>
-        {logout && <Box sx={{ mt: 2 }}>{logout}</Box>}
+        <Box sx={{ fontWeight: 600, color: theme.palette.text.secondary }}>
+          TOUGHRADIUS v9
+        </Box>
+        <Box>{translate('app.copyright', { year: currentYear })}</Box>
+        {logout && <Box>{logout}</Box>}
       </Box>
     </Box>
   );

@@ -119,24 +119,40 @@ const formatTimestamp = (value?: string | number): string => {
   return date.toLocaleString();
 };
 
-const formatExpireTime = (expireTime?: string): { text: string; color: 'success' | 'warning' | 'error' | 'default' } => {
+type TranslateFn = ReturnType<typeof useTranslate>;
+
+const formatExpireTime = (
+  expireTime: string | undefined,
+  translate: TranslateFn,
+): { text: string; color: 'success' | 'warning' | 'error' | 'default' } => {
   if (!expireTime) {
-    return { text: '永不过期', color: 'success' };
+    return { text: translate('common.never_expires'), color: 'success' };
   }
   const expireDate = new Date(expireTime);
   // Year 1 is the stored "never expires" sentinel, not a real calendar date.
   if (Number.isNaN(expireDate.getTime()) || expireDate.getFullYear() < 2) {
-    return { text: '永不过期', color: 'success' };
+    return { text: translate('common.never_expires'), color: 'success' };
   }
   const now = new Date();
   const diffDays = Math.ceil((expireDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  
+
   if (diffDays < 0) {
-    return { text: `已过期 ${Math.abs(diffDays)} 天`, color: 'error' };
-  } else if (diffDays <= 7) {
-    return { text: `${diffDays} 天后过期`, color: 'warning' };
-  } else if (diffDays <= 30) {
-    return { text: `${diffDays} 天后过期`, color: 'default' };
+    return {
+      text: translate('common.expired_days', { days: Math.abs(diffDays) }),
+      color: 'error',
+    };
+  }
+  if (diffDays <= 7) {
+    return {
+      text: translate('common.expires_in_days', { days: diffDays }),
+      color: 'warning',
+    };
+  }
+  if (diffDays <= 30) {
+    return {
+      text: translate('common.expires_in_days', { days: diffDays }),
+      color: 'default',
+    };
   }
   return { text: expireDate.toLocaleDateString(), color: 'success' };
 };
@@ -174,13 +190,14 @@ const parseExpireFromInput = (value: unknown): string => {
 
 const ExpireTimeInput = () => {
   const { setValue } = useFormContext();
+  const translate = useTranslate();
   return (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <DateTimeInput
           source="expire_time"
-          label="过期时间"
-          helperText="用户服务到期时间，留空表示永不过期"
+          label={translate('resources.radius/users.fields.expire_time', { _: '过期时间' })}
+          helperText={translate('resources.radius/users.helpers.expire_time', { _: '用户服务到期时间，留空表示永不过期' })}
           format={formatExpireForInput}
           parse={parseExpireFromInput}
           fullWidth
@@ -195,7 +212,7 @@ const ExpireTimeInput = () => {
         sx={{ mt: 1, flexShrink: 0 }}
         onClick={() => setValue('expire_time', '', { shouldDirty: true, shouldTouch: true })}
       >
-        清除
+        {translate('common.clear')}
       </MuiButton>
     </Box>
   );
@@ -243,9 +260,9 @@ const DetailItem = ({ label, value, highlight = false }: DetailItemProps) => (
       sx={{
         color: 'text.secondary',
         fontWeight: 500,
-        fontSize: '0.85rem',
+        fontSize: '0.6875rem',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.04em',
       }}
     >
       {label}
@@ -256,7 +273,7 @@ const DetailItem = ({ label, value, highlight = false }: DetailItemProps) => (
         fontWeight: highlight ? 600 : 500,
         color: highlight ? 'primary.main' : 'text.primary',
         wordBreak: 'break-word',
-        fontSize: '1rem',
+        fontSize: '0.875rem',
         lineHeight: 1.5,
       }}
     >
@@ -283,7 +300,7 @@ const DetailSectionCard = ({
   <Card
     elevation={0}
     sx={{
-      borderRadius: 3,
+      borderRadius: '12px',
       border: theme => `1px solid ${theme.palette.divider}`,
       overflow: 'hidden',
       transition: 'all 0.2s ease',
@@ -297,8 +314,8 @@ const DetailSectionCard = ({
   >
     <Box
       sx={{
-        px: 2.5,
-        py: 2,
+        px: 2,
+        py: 1.5,
         backgroundColor: theme =>
           alpha(
             theme.palette[color].main,
@@ -314,8 +331,8 @@ const DetailSectionCard = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             borderRadius: 2,
             backgroundColor: theme =>
               alpha(theme.palette[color].main, theme.palette.mode === 'dark' ? 0.3 : 0.15),
@@ -330,7 +347,7 @@ const DetailSectionCard = ({
             sx={{
               fontWeight: 600,
               color: `${color}.main`,
-              fontSize: '1.1rem',
+              fontSize: '0.9375rem',
             }}
           >
             {title}
@@ -340,7 +357,7 @@ const DetailSectionCard = ({
               variant="body2"
               sx={{
                 color: 'text.secondary',
-                fontSize: '0.9rem',
+                fontSize: '0.78rem',
                 mt: 0.25,
               }}
             >
@@ -350,7 +367,7 @@ const DetailSectionCard = ({
         </Box>
       </Box>
     </Box>
-    <CardContent sx={{ p: 2.5 }}>{children}</CardContent>
+    <CardContent sx={{ p: 2 }}>{children}</CardContent>
   </Card>
 );
 
@@ -359,22 +376,23 @@ interface EmptyStateProps {
   message?: string;
 }
 
-const EmptyValue = ({ message = '暂无数据' }: EmptyStateProps) => (
-  <Box
-    sx={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: 0.5,
-      color: 'text.disabled',
-      fontStyle: 'italic',
-      fontSize: '0.85rem',
-    }}
-  >
-    <Typography variant="body2" sx={{ opacity: 0.6 }}>
-      {message}
-    </Typography>
-  </Box>
-);
+const EmptyValue = ({ message }: EmptyStateProps) => {
+  const translate = useTranslate();
+  return (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        color: 'text.disabled',
+        fontSize: '0.8125rem',
+      }}
+    >
+      <Typography variant="body2" sx={{ opacity: 0.72, fontSize: 'inherit' }}>
+        {message ?? translate('common.no_data')}
+      </Typography>
+    </Box>
+  );
+};
 
 // ============ 表单组件 ============
 
@@ -388,8 +406,8 @@ const FormSection = ({ title, description, children }: FormSectionProps) => (
   <Paper
     elevation={0}
     sx={{
-      p: 3,
-      mb: 3,
+      p: 2.5,
+      mb: 2,
       borderRadius: 2,
       border: theme => `1px solid ${theme.palette.divider}`,
       backgroundColor: theme => theme.palette.background.paper,
@@ -804,7 +822,7 @@ const UserSearchHeaderCard = () => {
 
           {/* 操作按钮 */}
           <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-            <Tooltip title={translate('ra.action.clear_filters', { _: '清除筛选' })}>
+            <Tooltip title={translate('common.clear_filters', { _: '清除筛选' })}>
               <IconButton
                 onClick={handleClear}
                 size="small"
@@ -891,9 +909,10 @@ const UsernameField = () => {
 
 const ExpireTimeField = () => {
   const record = useRecordContext<RadiusUser>();
+  const translate = useTranslate();
   if (!record) return null;
 
-  const expireInfo = formatExpireTime(record.expire_time);
+  const expireInfo = formatExpireTime(record.expire_time, translate);
 
   return (
     <Chip
@@ -1086,7 +1105,7 @@ const RadiusUserListContent = () => {
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            共 <strong>{total?.toLocaleString() || 0}</strong> 个用户
+            {translate('resources.radius/users.list.total', { total: total?.toLocaleString() || 0 })}
           </Typography>
         </Box>
 
@@ -1202,20 +1221,21 @@ export const RadiusUserList = () => {
 
 // RADIUS 用户编辑
 export const RadiusUserEdit = () => {
+  const translate = useTranslate();
   return (
     <Edit>
       <SimpleForm toolbar={<UserFormToolbar />} sx={formLayoutSx}>
         <FormSection
-          title="身份认证"
-          description="用户的基本认证信息"
+          title={translate('resources.radius/users.sections.authentication', { _: '身份认证' })}
+          description={translate('resources.radius/users.sections.authentication_desc', { _: '用户的基本认证信息' })}
         >
           <FieldGrid columns={{ xs: 1, sm: 2 }}>
             <FieldGridItem>
               <TextInput
                 source="id"
                 disabled
-                label="用户ID"
-                helperText="系统自动生成的唯一标识"
+                label={translate('resources.radius/users.fields.id', { _: '用户ID' })}
+                helperText={translate('resources.radius/users.helpers.id', { _: '系统自动生成的唯一标识' })}
                 fullWidth
                 size="small"
               />
@@ -1223,9 +1243,9 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="username"
-                label="用户名"
+                label={translate('resources.radius/users.fields.username', { _: '用户名' })}
                 validate={[required(), minLength(3), maxLength(50)]}
-                helperText="3-50个字符，只能包含字母、数字、下划线"
+                helperText={translate('resources.radius/users.helpers.username', { _: '3-50个字符，只能包含字母、数字、下划线' })}
                 autoComplete="username"
                 readOnly
                 fullWidth
@@ -1235,10 +1255,10 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="password"
-                label="密码"
+                label={translate('resources.radius/users.fields.password', { _: '密码' })}
                 type="password"
                 validate={[minLength(6), maxLength(128)]}
-                helperText="留空则不修改密码"
+                helperText={translate('resources.radius/users.helpers.password', { _: '留空则不修改密码' })}
                 autoComplete="new-password"
                 fullWidth
                 size="small"
@@ -1247,9 +1267,9 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="realname"
-                label="真实姓名"
+                label={translate('resources.radius/users.fields.realname', { _: '真实姓名' })}
                 validate={[maxLength(100)]}
-                helperText="用户的真实姓名"
+                helperText={translate('resources.radius/users.helpers.realname', { _: '用户的真实姓名' })}
                 fullWidth
                 size="small"
               />
@@ -1258,17 +1278,17 @@ export const RadiusUserEdit = () => {
         </FormSection>
 
         <FormSection
-          title="联系方式"
-          description="联系信息和地址"
+          title={translate('resources.radius/users.sections.contact', { _: '联系方式' })}
+          description={translate('resources.radius/users.sections.contact_desc', { _: '联系信息和地址' })}
         >
           <FieldGrid columns={{ xs: 1, sm: 2 }}>
             <FieldGridItem>
               <TextInput
                 source="email"
-                label="邮箱"
+                label={translate('resources.radius/users.fields.email', { _: '邮箱' })}
                 type="email"
                 validate={[email(), maxLength(100)]}
-                helperText="用于接收通知和找回密码"
+                helperText={translate('resources.radius/users.helpers.email', { _: '用于接收通知和找回密码' })}
                 autoComplete="email"
                 fullWidth
                 size="small"
@@ -1277,9 +1297,9 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="mobile"
-                label="手机号"
+                label={translate('resources.radius/users.fields.mobile', { _: '手机号' })}
                 validate={[maxLength(20)]}
-                helperText="手机号码（可选），最多20个字符"
+                helperText={translate('resources.radius/users.helpers.mobile', { _: '手机号码（可选），最多20个字符' })}
                 autoComplete="tel"
                 fullWidth
                 size="small"
@@ -1288,10 +1308,10 @@ export const RadiusUserEdit = () => {
             <FieldGridItem span={{ xs: 1, sm: 2 }}>
               <TextInput
                 source="address"
-                label="地址"
+                label={translate('resources.radius/users.fields.address', { _: '地址' })}
                 multiline
                 minRows={2}
-                helperText="详细地址信息"
+                helperText={translate('resources.radius/users.helpers.address', { _: '详细地址信息' })}
                 autoComplete="street-address"
                 fullWidth
                 size="small"
@@ -1301,25 +1321,25 @@ export const RadiusUserEdit = () => {
         </FormSection>
 
         <FormSection
-          title="服务配置"
-          description="RADIUS服务和权限设置"
+          title={translate('resources.radius/users.sections.service', { _: '服务配置' })}
+          description={translate('resources.radius/users.sections.service_desc', { _: 'RADIUS服务和权限设置' })}
         >
           <FieldGrid columns={{ xs: 1, sm: 2 }}>
             <FieldGridItem>
               <Box sx={controlWrapperSx}>
                 <BooleanInput
                   source="status"
-                  label="启用状态"
-                  helperText="是否启用此用户的RADIUS服务"
+                  label={translate('resources.radius/users.fields.status', { _: '启用状态' })}
+                  helperText={translate('resources.radius/users.helpers.status', { _: '是否启用此用户的RADIUS服务' })}
                 />
               </Box>
             </FieldGridItem>
             <FieldGridItem>
               <ReferenceInput source="profile_id" reference="radius/profiles">
                 <SelectInput
-                  label="计费策略"
+                  label={translate('resources.radius/users.fields.profile_id', { _: '计费策略' })}
                   optionText="name"
-                  helperText="选择用户的RADIUS计费策略"
+                  helperText={translate('resources.radius/users.helpers.profile_id', { _: '选择用户的RADIUS计费策略' })}
                   fullWidth
                   size="small"
                 />
@@ -1332,15 +1352,15 @@ export const RadiusUserEdit = () => {
         </FormSection>
 
         <FormSection
-          title="网络配置"
-          description="IP地址分配设置"
+          title={translate('resources.radius/users.sections.network', { _: '网络配置' })}
+          description={translate('resources.radius/users.sections.network_desc', { _: 'IP地址分配设置' })}
         >
           <FieldGrid columns={{ xs: 1, sm: 2 }}>
             <FieldGridItem>
               <TextInput
                 source="ip_addr"
-                label="IPv4地址"
-                helperText="静态IPv4地址，如 192.168.1.100"
+                label={translate('resources.radius/users.fields.ip_addr', { _: 'IPv4地址' })}
+                helperText={translate('resources.radius/users.helpers.ip_addr', { _: '静态IPv4地址，如 192.168.1.100' })}
                 fullWidth
                 size="small"
               />
@@ -1348,8 +1368,8 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="ipv6_addr"
-                label="IPv6地址"
-                helperText="静态IPv6地址，如 2001:db8::1"
+                label={translate('resources.radius/users.fields.ipv6_addr', { _: 'IPv6地址' })}
+                helperText={translate('resources.radius/users.helpers.ipv6_addr', { _: '静态IPv6地址，如 2001:db8::1' })}
                 fullWidth
                 size="small"
               />
@@ -1357,8 +1377,8 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="ipv6_prefix_pool"
-                label="IPv6前缀池"
-                helperText="Framed-IPv6-Pool 池名（SLAAC 无状态地址自动配置）"
+                label={translate('resources.radius/users.fields.ipv6_prefix_pool', { _: 'IPv6前缀池' })}
+                helperText={translate('resources.radius/users.helpers.ipv6_prefix_pool', { _: 'Framed-IPv6-Pool 池名（SLAAC 无状态地址自动配置）' })}
                 fullWidth
                 size="small"
               />
@@ -1366,8 +1386,8 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="delegated_ipv6_prefix"
-                label="委派IPv6前缀"
-                helperText="静态 Delegated-IPv6-Prefix，如 2001:db8:1234::/48"
+                label={translate('resources.radius/users.fields.delegated_ipv6_prefix', { _: '委派IPv6前缀' })}
+                helperText={translate('resources.radius/users.helpers.delegated_ipv6_prefix', { _: '静态 Delegated-IPv6-Prefix，如 2001:db8:1234::/48' })}
                 fullWidth
                 size="small"
               />
@@ -1375,8 +1395,8 @@ export const RadiusUserEdit = () => {
             <FieldGridItem>
               <TextInput
                 source="delegated_ipv6_prefix_pool"
-                label="委派IPv6前缀池"
-                helperText="DHCPv6-PD 前缀委派池名（RFC 6911 §2.4，与 IPv6 前缀池区分）"
+                label={translate('resources.radius/users.fields.delegated_ipv6_prefix_pool', { _: '委派IPv6前缀池' })}
+                helperText={translate('resources.radius/users.helpers.delegated_ipv6_prefix_pool', { _: 'DHCPv6-PD 前缀委派池名（RFC 6911 §2.4，与 IPv6 前缀池区分）' })}
                 fullWidth
                 size="small"
               />
@@ -1384,8 +1404,8 @@ export const RadiusUserEdit = () => {
             <FieldGridItem span={{ xs: 1, sm: 2 }}>
               <TextInput
                 source="radius_class"
-                label="RADIUS Class"
-                helperText="RFC 2865 Class，原样写入 Access-Accept。ocserv 群组请填 OU=group1;group2"
+                label={translate('resources.radius/users.fields.radius_class', { _: 'RADIUS Class' })}
+                helperText={translate('resources.radius/users.helpers.radius_class', { _: 'RFC 2865 Class，原样写入 Access-Accept。ocserv 群组请填 OU=group1;group2' })}
                 validate={[maxLength(253)]}
                 fullWidth
                 size="small"
@@ -1395,19 +1415,19 @@ export const RadiusUserEdit = () => {
         </FormSection>
 
         <FormSection
-          title="备注信息"
-          description="额外的说明和备注"
+          title={translate('resources.radius/users.sections.remark', { _: '备注信息' })}
+          description={translate('resources.radius/users.sections.remark_desc', { _: '额外的说明和备注' })}
         >
           <FieldGrid columns={{ xs: 1, sm: 2 }}>
             <FieldGridItem span={{ xs: 1, sm: 2 }}>
               <TextInput
                 source="remark"
-                label="备注"
+                label={translate('resources.radius/users.fields.remark', { _: '备注' })}
                 multiline
                 minRows={3}
                 fullWidth
                 size="small"
-                helperText="可选的备注信息，最多1000个字符"
+                helperText={translate('resources.radius/users.helpers.remark', { _: '可选的备注信息，最多1000个字符' })}
               />
             </FieldGridItem>
           </FieldGrid>
@@ -1418,20 +1438,22 @@ export const RadiusUserEdit = () => {
 };
 
 // RADIUS 用户创建
-export const RadiusUserCreate = () => (
+export const RadiusUserCreate = () => {
+  const translate = useTranslate();
+  return (
   <Create>
     <SimpleForm sx={formLayoutSx}>
       <FormSection
-        title="身份认证"
-        description="用户的基本认证信息"
+        title={translate('resources.radius/users.sections.authentication', { _: '身份认证' })}
+        description={translate('resources.radius/users.sections.authentication_desc', { _: '用户的基本认证信息' })}
       >
         <FieldGrid columns={{ xs: 1, sm: 2 }}>
           <FieldGridItem>
             <TextInput
               source="username"
-              label="用户名"
+              label={translate('resources.radius/users.fields.username', { _: '用户名' })}
               validate={[required(), minLength(3), maxLength(50)]}
-              helperText="3-50个字符，只能包含字母、数字、下划线"
+              helperText={translate('resources.radius/users.helpers.username', { _: '3-50个字符，只能包含字母、数字、下划线' })}
               autoComplete="username"
               fullWidth
               size="small"
@@ -1440,10 +1462,10 @@ export const RadiusUserCreate = () => (
           <FieldGridItem>
             <TextInput
               source="password"
-              label="密码"
+              label={translate('resources.radius/users.fields.password', { _: '密码' })}
               type="password"
               validate={[required(), minLength(6), maxLength(128)]}
-              helperText="6-128个字符的密码"
+              helperText={translate('resources.radius/users.helpers.password_create', { _: '6-128个字符的密码' })}
               autoComplete="new-password"
               fullWidth
               size="small"
@@ -1452,9 +1474,9 @@ export const RadiusUserCreate = () => (
           <FieldGridItem span={{ xs: 1, sm: 2 }}>
             <TextInput
               source="realname"
-              label="真实姓名"
+              label={translate('resources.radius/users.fields.realname', { _: '真实姓名' })}
               validate={[maxLength(100)]}
-              helperText="用户的真实姓名"
+              helperText={translate('resources.radius/users.helpers.realname', { _: '用户的真实姓名' })}
               autoComplete="name"
               fullWidth
               size="small"
@@ -1464,17 +1486,17 @@ export const RadiusUserCreate = () => (
       </FormSection>
 
         <FormSection
-          title="联系方式"
-          description="联系信息和地址"
+          title={translate('resources.radius/users.sections.contact', { _: '联系方式' })}
+          description={translate('resources.radius/users.sections.contact_desc', { _: '联系信息和地址' })}
         >
           <FieldGrid columns={{ xs: 1, sm: 2 }}>
             <FieldGridItem>
               <TextInput
                 source="email"
-                label="邮箱"
+                label={translate('resources.radius/users.fields.email', { _: '邮箱' })}
                 type="email"
                 validate={[email(), maxLength(100)]}
-                helperText="用于接收通知和找回密码"
+                helperText={translate('resources.radius/users.helpers.email', { _: '用于接收通知和找回密码' })}
                 autoComplete="email"
                 fullWidth
                 size="small"
@@ -1483,9 +1505,9 @@ export const RadiusUserCreate = () => (
             <FieldGridItem>
               <TextInput
                 source="mobile"
-                label="手机号"
+                label={translate('resources.radius/users.fields.mobile', { _: '手机号' })}
                 validate={[maxLength(20)]}
-                helperText="手机号码（可选），最多20个字符"
+                helperText={translate('resources.radius/users.helpers.mobile', { _: '手机号码（可选），最多20个字符' })}
                 autoComplete="tel"
                 fullWidth
                 size="small"
@@ -1494,10 +1516,10 @@ export const RadiusUserCreate = () => (
             <FieldGridItem span={{ xs: 1, sm: 2 }}>
               <TextInput
                 source="address"
-                label="地址"
+                label={translate('resources.radius/users.fields.address', { _: '地址' })}
                 multiline
                 minRows={2}
-                helperText="详细地址信息"
+                helperText={translate('resources.radius/users.helpers.address', { _: '详细地址信息' })}
                 autoComplete="street-address"
                 fullWidth
                 size="small"
@@ -1507,26 +1529,26 @@ export const RadiusUserCreate = () => (
         </FormSection>
 
       <FormSection
-        title="服务配置"
-        description="RADIUS服务和权限设置"
+        title={translate('resources.radius/users.sections.service', { _: '服务配置' })}
+        description={translate('resources.radius/users.sections.service_desc', { _: 'RADIUS服务和权限设置' })}
       >
         <FieldGrid columns={{ xs: 1, sm: 2 }}>
           <FieldGridItem>
             <Box sx={controlWrapperSx}>
               <BooleanInput
                 source="status"
-                label="启用状态"
+                label={translate('resources.radius/users.fields.status', { _: '启用状态' })}
                 defaultValue={true}
-                helperText="是否启用此用户的RADIUS服务"
+                helperText={translate('resources.radius/users.helpers.status', { _: '是否启用此用户的RADIUS服务' })}
               />
             </Box>
           </FieldGridItem>
           <FieldGridItem>
             <ReferenceInput source="profile_id" reference="radius/profiles">
               <SelectInput
-                label="计费策略"
+                label={translate('resources.radius/users.fields.profile_id', { _: '计费策略' })}
                 optionText="name"
-                helperText="选择用户的RADIUS计费策略"
+                helperText={translate('resources.radius/users.helpers.profile_id', { _: '选择用户的RADIUS计费策略' })}
                 fullWidth
                 size="small"
               />
@@ -1539,15 +1561,15 @@ export const RadiusUserCreate = () => (
       </FormSection>
 
       <FormSection
-        title="网络配置"
-        description="IP地址分配设置"
+        title={translate('resources.radius/users.sections.network', { _: '网络配置' })}
+        description={translate('resources.radius/users.sections.network_desc', { _: 'IP地址分配设置' })}
       >
         <FieldGrid columns={{ xs: 1, sm: 2 }}>
           <FieldGridItem>
             <TextInput
               source="ip_addr"
-              label="IPv4地址"
-              helperText="静态IPv4地址，如 192.168.1.100"
+              label={translate('resources.radius/users.fields.ip_addr', { _: 'IPv4地址' })}
+              helperText={translate('resources.radius/users.helpers.ip_addr', { _: '静态IPv4地址，如 192.168.1.100' })}
               fullWidth
               size="small"
             />
@@ -1555,8 +1577,8 @@ export const RadiusUserCreate = () => (
           <FieldGridItem>
             <TextInput
               source="ipv6_addr"
-              label="IPv6地址"
-              helperText="静态IPv6地址，如 2001:db8::1"
+              label={translate('resources.radius/users.fields.ipv6_addr', { _: 'IPv6地址' })}
+              helperText={translate('resources.radius/users.helpers.ipv6_addr', { _: '静态IPv6地址，如 2001:db8::1' })}
               fullWidth
               size="small"
             />
@@ -1564,8 +1586,8 @@ export const RadiusUserCreate = () => (
           <FieldGridItem span={{ xs: 1, sm: 2 }}>
             <TextInput
               source="radius_class"
-              label="RADIUS Class"
-              helperText="RFC 2865 Class，原样写入 Access-Accept。ocserv 群组请填 OU=group1;group2；留空则继承计费策略"
+              label={translate('resources.radius/users.fields.radius_class', { _: 'RADIUS Class' })}
+              helperText={translate('resources.radius/users.helpers.radius_class_inherit', { _: 'RFC 2865 Class，原样写入 Access-Accept。ocserv 群组请填 OU=group1;group2；留空则继承计费策略' })}
               validate={[maxLength(253)]}
               fullWidth
               size="small"
@@ -1575,26 +1597,27 @@ export const RadiusUserCreate = () => (
       </FormSection>
 
       <FormSection
-        title="备注信息"
-        description="额外的说明和备注"
+        title={translate('resources.radius/users.sections.remark', { _: '备注信息' })}
+        description={translate('resources.radius/users.sections.remark_desc', { _: '额外的说明和备注' })}
       >
         <FieldGrid columns={{ xs: 1, sm: 2 }}>
           <FieldGridItem span={{ xs: 1, sm: 2 }}>
             <TextInput
               source="remark"
-              label="备注"
+              label={translate('resources.radius/users.fields.remark', { _: '备注' })}
               multiline
               minRows={3}
               fullWidth
               size="small"
-              helperText="可选的备注信息，最多1000个字符"
+              helperText={translate('resources.radius/users.helpers.remark', { _: '可选的备注信息，最多1000个字符' })}
             />
           </FieldGridItem>
         </FieldGrid>
       </FormSection>
     </SimpleForm>
   </Create>
-);
+  );
+};
 
 // ============ 顶部概览卡片 ============
 
@@ -1606,24 +1629,24 @@ const UserHeaderCard = () => {
 
   const handleCopy = useCallback((text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    notify(`${label} 已复制到剪贴板`, { type: 'info' });
+    notify(translate('common.copy_success', { label }), { type: 'info' });
   }, [notify]);
 
   const handleRefresh = useCallback(() => {
     refresh();
-    notify('数据已刷新', { type: 'info' });
+    notify(translate('common.refreshed'), { type: 'info' });
   }, [refresh, notify]);
 
   if (!record) return null;
 
   const isEnabled = record.status === 'enabled';
-  const expireInfo = formatExpireTime(record.expire_time);
+  const expireInfo = formatExpireTime(record.expire_time, translate);
 
   return (
     <Card
       elevation={0}
       sx={{
-        borderRadius: 4,
+        borderRadius: '12px',
         background: theme =>
           theme.palette.mode === 'dark'
             ? isEnabled
@@ -1651,16 +1674,16 @@ const UserHeaderCard = () => {
         }}
       />
 
-      <CardContent sx={{ p: 3, position: 'relative', zIndex: 1 }}>
+      <CardContent sx={{ p: 2.5, position: 'relative', zIndex: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
           {/* 左侧：用户信息 */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Avatar
               sx={{
-                width: 64,
-                height: 64,
+                width: 52,
+                height: 52,
                 bgcolor: isEnabled ? 'primary.main' : 'grey.500',
-                fontSize: '1.5rem',
+                fontSize: '1.125rem',
                 fontWeight: 700,
                 boxShadow: theme => `0 4px 14px ${alpha(isEnabled ? theme.palette.primary.main : theme.palette.grey[500], 0.4)}`,
               }}
@@ -1670,7 +1693,7 @@ const UserHeaderCard = () => {
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
                 <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  {record.username || <EmptyValue message="未知用户" />}
+                  {record.username || <EmptyValue message={translate('common.unknown_user')} />}
                 </Typography>
                 {isEnabled ? (
                   <Chip
@@ -1701,12 +1724,12 @@ const UserHeaderCard = () => {
               {record.username && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
                   <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
-                    用户ID: {record.id}
+                    {translate('resources.radius/users.fields.id', { _: 'ID' })}: {record.id}
                   </Typography>
-                  <Tooltip title="复制用户名">
+                  <Tooltip title={translate('common.copy_username')}>
                     <IconButton
                       size="small"
-                      onClick={() => handleCopy(record.username!, '用户名')}
+                      onClick={() => handleCopy(record.username!, translate('common.field_username'))}
                       sx={{ p: 0.5 }}
                     >
                       <CopyIcon sx={{ fontSize: '0.75rem' }} />
@@ -1719,7 +1742,7 @@ const UserHeaderCard = () => {
 
           {/* 右侧：操作按钮 */}
           <Box className="no-print" sx={{ display: 'flex', gap: 1 }}>
-            <Tooltip title="打印详情">
+            <Tooltip title={translate('common.print_details')}>
               <IconButton
                 onClick={() => window.print()}
                 sx={{
@@ -1732,7 +1755,7 @@ const UserHeaderCard = () => {
                 <PrintIcon />
               </IconButton>
             </Tooltip>
-            <Tooltip title="刷新数据">
+            <Tooltip title={translate('common.refresh_data')}>
               <IconButton
                 onClick={handleRefresh}
                 sx={{
@@ -1889,7 +1912,7 @@ const UserDetails = () => {
     <>
       <style>{printStyles}</style>
       <Box className="printable-content" sx={{ width: '100%', p: { xs: 2, sm: 3, md: 4 } }}>
-        <Stack spacing={3}>
+        <Stack spacing={2}>
           {/* 顶部概览卡片 */}
           <UserHeaderCard />
 
@@ -1994,7 +2017,7 @@ const UserDetails = () => {
                       <TextField source="name" />
                     </ReferenceField>
                   ) : (
-                    <EmptyValue message="未分配" />
+                    <EmptyValue message={translate('common.unassigned')} />
                   )
                 }
                 highlight
@@ -2003,7 +2026,7 @@ const UserDetails = () => {
                 label={translate('resources.radius/users.fields.expire_time', { _: '过期时间' })}
                 value={
                   (() => {
-                    const info = formatExpireTime(record.expire_time);
+                    const info = formatExpireTime(record.expire_time, translate);
                     return (
                       <Chip
                         label={info.text}
@@ -2048,7 +2071,7 @@ const UserDetails = () => {
                       sx={{ fontFamily: 'monospace' }}
                     />
                   ) : (
-                    <EmptyValue message="未分配" />
+                    <EmptyValue message={translate('common.unassigned')} />
                   )
                 }
               />
@@ -2064,7 +2087,7 @@ const UserDetails = () => {
                       sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
                     />
                   ) : (
-                    <EmptyValue message="未分配" />
+                    <EmptyValue message={translate('common.unassigned')} />
                   )
                 }
               />
@@ -2080,7 +2103,7 @@ const UserDetails = () => {
                       sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
                     />
                   ) : (
-                    <EmptyValue message="未分配" />
+                    <EmptyValue message={translate('common.unassigned')} />
                   )
                 }
               />
@@ -2096,7 +2119,7 @@ const UserDetails = () => {
                       sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
                     />
                   ) : (
-                    <EmptyValue message="未分配" />
+                    <EmptyValue message={translate('common.unassigned')} />
                   )
                 }
               />
@@ -2112,7 +2135,7 @@ const UserDetails = () => {
                       sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
                     />
                   ) : (
-                    <EmptyValue message="未分配" />
+                    <EmptyValue message={translate('common.unassigned')} />
                   )
                 }
               />
@@ -2128,7 +2151,7 @@ const UserDetails = () => {
                       sx={{ fontFamily: 'monospace', fontSize: '0.75rem' }}
                     />
                   ) : (
-                    <EmptyValue message="未设置" />
+                    <EmptyValue message={translate('common.not_configured')} />
                   )
                 }
               />

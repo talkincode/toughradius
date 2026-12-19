@@ -15,8 +15,8 @@ export const FormSection = ({ title, description, children }: FormSectionProps) 
   <Paper
     elevation={0}
     sx={{
-      p: 3,
-      mb: 3,
+      p: 2.5,
+      mb: 2,
       borderRadius: 2,
       border: theme => `1px solid ${theme.palette.divider}`,
       backgroundColor: theme => theme.palette.background.paper,
@@ -31,7 +31,7 @@ export const FormSection = ({ title, description, children }: FormSectionProps) 
         {description}
       </Typography>
     )}
-    <Box sx={{ mt: 2, width: '100%' }}>
+    <Box sx={{ mt: 1.5, width: '100%' }}>
       {children}
     </Box>
   </Paper>

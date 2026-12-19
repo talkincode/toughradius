@@ -18,8 +18,8 @@ export interface FieldGridProps {
 const defaultColumns: Required<Pick<ColumnConfig, 'xs' | 'sm' | 'md' | 'lg'>> = {
   xs: 1,
   sm: 2,
-  md: 3,
-  lg: 3
+  md: 2,
+  lg: 2
 };
 
 /**
@@ -33,9 +33,9 @@ export const FieldGrid = ({
 }: FieldGridProps) => {
   const resolved = {
     xs: columns.xs ?? defaultColumns.xs,
-    sm: columns.sm ?? defaultColumns.sm,
-    md: columns.md ?? defaultColumns.md,
-    lg: columns.lg ?? defaultColumns.lg
+    sm: columns.sm ?? columns.xs ?? defaultColumns.sm,
+    md: columns.md ?? columns.sm ?? columns.xs ?? defaultColumns.md,
+    lg: columns.lg ?? columns.md ?? columns.sm ?? columns.xs ?? defaultColumns.lg
   };
 
   return (

@@ -106,7 +106,7 @@ export const CustomError = ({
         </Box>
 
         <CardContent sx={{ p: 3 }}>
-          <Stack spacing={3}>
+          <Stack spacing={2}>
             {isConnectivityError ? (
               <Alert severity="warning">
                 {translate('error.connectivity_message', {
